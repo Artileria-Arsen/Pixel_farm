@@ -276,7 +276,6 @@ function renderToolbar() {
   addBtn({ id: "hoe", iconHtml: spriteImg("icon_till"), label: "Зорати" }, toolScrollGroup);
   addBtn({ id: "harvest", iconHtml: spriteImg("icon_collect"), label: "Зібрати" }, toolScrollGroup);
   addBtn({ id: "collect", iconHtml: `<img src="${SPRITES['icon_hand_collect'] || ''}" style="object-fit:contain;image-rendering:pixelated;vertical-align:middle;">`, label: "Тварини" }, toolScrollGroup);
-  addBtn({ id: "demolish", iconHtml: spriteImg("icon_demolish"), label: "Знести" }, toolScrollGroup);
   addModalBtn({ iconHtml: spriteImg("icon_quests"), label: "Завдання", tab: "quests" }, toolScrollGroup);
   addModalBtn({ iconHtml: spriteImg("icon_stats"), label: "Статистика", tab: "stats" }, toolScrollGroup);
   addModalBtn({ iconHtml: spriteImg("icon_settings_menu"), label: "Налашт.", tab: "settings" }, toolScrollGroup);
@@ -1053,8 +1052,19 @@ function editorRender() {
 }
 
 // ---------- Що нового ----------
-const APP_VERSION = "0.6.2";
+const APP_VERSION = "0.6.3";
 const CHANGELOG = [
+  { v: "0.6.3",
+    added: [
+      "25 нових завдань чотирьох рівнів складності",
+    ],
+    fixed: [
+      "Дерева, каміння та інші об'єкти більше не переорюються",
+    ],
+    removed: [
+      "Кнопка «Знести» з бокової панелі",
+    ],
+  },
   { v: "0.6.2",
     added: [
       "Нові іконки продуктів: борошно, крохмаль, хліб, пиріг, камінь, руда, вугілля, самоцвіт, деревина, яйце, м'ясо",
@@ -1262,6 +1272,8 @@ function prodCollect(ox, oy, onlyIdx) {
     state.inventory[r.output.id] = (state.inventory[r.output.id] || 0) + r.output.qty;
     used += r.output.qty;
     gains[r.output.id] = (gains[r.output.id] || 0) + r.output.qty;
+    state.stats.made = state.stats.made || {};
+    state.stats.made[r.output.id] = (state.stats.made[r.output.id] || 0) + r.output.qty;
     xp += r.xp;
   });
   b.jobs = keep;
@@ -1871,8 +1883,9 @@ function renderShop() {
       const item = document.createElement("div");
       item.className = "quest-row" + (claimed ? " quest-done" : "");
       item.innerHTML = `
-        <div class="qicon">${def.icon}</div>
+        <div class="qicon">${SPRITES[def.icon] ? `<img src="${SPRITES[def.icon]}" alt="">` : def.icon}</div>
         <div class="qinfo">
+          ${def.diff != null ? `<div class="qdiff qdiff-${def.diff}">${["Легке", "Середнє", "Важке", "Дуже важке"][def.diff]}</div>` : ""}
           <div class="qtitle">${def.title}</div>
           <div class="qbar"><div class="qbar-fill" style="width:${pct}%"></div></div>
           <div class="qprogress">${claimed ? "Отримано ✅" : `${progress} / ${def.target}`}</div>
@@ -1880,7 +1893,7 @@ function renderShop() {
         <div class="qreward">
           ${claimed
             ? `<span class="qreward-done">✓</span>`
-            : `<button class="qclaim-btn" ${ready ? "" : "disabled"}>+${def.reward}🪙</button>`}
+            : `<button class="qclaim-btn" ${ready ? "" : "disabled"}>+${def.reward}🪙${def.crystals ? `<br>+${def.crystals}💎` : ""}</button>`}
         </div>`;
       if (ready) item.querySelector(".qclaim-btn").onclick = () => claimQuest(def.id);
       list.appendChild(item);

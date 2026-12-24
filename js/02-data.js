@@ -115,7 +115,7 @@ function pickVariant(list, x, y) {
 
 const GRID_SIZE = 36;
 const OLD_GRID_SIZE = 12;
-const GAME_VERSION = "v0.6.2";
+const GAME_VERSION = "v0.6.3";
 const TILE_W = 144;   // ширина ромба тайлу на екрані
 const TILE_H = 112;   // висота ромба тайлу (пропорція ~0.775, як у нових тайлах)
 const DAY_LENGTH_MIN = 6;
@@ -1113,6 +1113,8 @@ function sanitizeState(s) {
         cell.animalSlots = [];
       }
       cell.animalSlots = cell.animalSlots.filter(a => ANIMALS[a.type]);
+      // зорана раніше земля під деревом/камінням або будівлею - повертаємо траву
+      if ((cell.nature || cell.building) && cell.type === "tilled" && !cell.plant) cell.type = "grass";
     }
   }
   // другий прохід: чистимо "клітинки-примари" - ті, що думають, ніби є частиною
@@ -1156,6 +1158,7 @@ function sanitizeState(s) {
   s.stats.coinsEarnedTotal = Number(s.stats.coinsEarnedTotal) || 0;
   if (!s.stats.harvestByCrop || typeof s.stats.harvestByCrop !== "object") s.stats.harvestByCrop = {};
   if (!s.stats.coinsByCrop || typeof s.stats.coinsByCrop !== "object") s.stats.coinsByCrop = {};
+  if (!s.stats.made || typeof s.stats.made !== "object") s.stats.made = {};
   if (!s.quests || typeof s.quests !== "object") s.quests = { active: [], claimed: [] };
   if (!Array.isArray(s.quests.active)) s.quests.active = [];
   if (!Array.isArray(s.quests.claimed)) s.quests.claimed = [];
@@ -1204,6 +1207,31 @@ const QUEST_DEFS = [
   { id:"level_10",           title:"Досягніть 10 рівня",              icon:"⭐", get:s => getLevel(),                       target:10,    reward:200 },
   { id:"produce_100",        title:"Зберіть 100 продукції тварин",    icon:"🥚", get:s => s.stats.produceCollected||0,      target:100,   reward:120 },
   { id:"animals_3",          title:"Придбайте 3 тварин",              icon:"🐔", get:s => s.stats.animalsBought||0,         target:3,     reward:100 },
+  { id:"q_potato_60", title:"Зберіть 60 картоплі", icon:"potato_item", get:s=>s.stats.harvestByCrop.potato||0, target:60, reward:120, crystals:0, diff:0 },
+  { id:"q_cabbage_60", title:"Зберіть 60 капусти", icon:"cabbage_item", get:s=>s.stats.harvestByCrop.cabbage||0, target:60, reward:140, crystals:0, diff:0 },
+  { id:"q_egg_25", title:"Зберіть 25 яєць", icon:"u_egg", get:s=>(s.stats.made||{}).egg||0, target:25, reward:150, crystals:0, diff:0 },
+  { id:"q_flour_10", title:"Змеліть 10 борошна", icon:"item_flour_sack", get:s=>(s.stats.made||{}).flour||0, target:10, reward:200, crystals:0, diff:0 },
+  { id:"q_stone_30", title:"Видобудьте 30 каменю", icon:"item_stone", get:s=>(s.stats.made||{}).stone||0, target:30, reward:200, crystals:0, diff:0 },
+  { id:"q_coop_2", title:"Майте 2 курники", icon:"ui_house", get:s=>countBuildingsOfType("coop"), target:2, reward:150, crystals:0, diff:0 },
+  { id:"q_flowers_6", title:"Посадіть 6 квіткових галявин", icon:"ui_clover", get:s=>countBuildingsOfType("flowerpatch"), target:6, reward:200, crystals:0, diff:0 },
+  { id:"q_pumpkin_200", title:"Зберіть 200 гарбузів", icon:"pumpkin_item", get:s=>s.stats.harvestByCrop.pumpkin||0, target:200, reward:600, crystals:0, diff:1 },
+  { id:"q_bread_25", title:"Спечіть 25 хлібів", icon:"item_bread", get:s=>(s.stats.made||{}).bread||0, target:25, reward:900, crystals:0, diff:1 },
+  { id:"q_starch_30", title:"Отримайте 30 крохмалю", icon:"item_flour_bowl", get:s=>(s.stats.made||{}).starch||0, target:30, reward:700, crystals:0, diff:1 },
+  { id:"q_coal_90", title:"Видобудьте 90 вугілля", icon:"item_coal", get:s=>(s.stats.made||{}).coal||0, target:90, reward:800, crystals:0, diff:1 },
+  { id:"q_meat_40", title:"Отримайте 40 шт. м'яса", icon:"u_meat", get:s=>(s.stats.made||{}).meat||0, target:40, reward:1200, crystals:0, diff:1 },
+  { id:"q_honey_30", title:"Зберіть 30 меду", icon:"honey_jar", get:s=>(s.stats.made||{}).honey||0, target:30, reward:800, crystals:10, diff:1 },
+  { id:"q_animals_20", title:"Придбайте 20 тварин", icon:"ui_paw", get:s=>s.stats.animalsBought||0, target:20, reward:1000, crystals:0, diff:1 },
+  { id:"q_pie_40", title:"Спечіть 40 гарбузових пирогів", icon:"item_pie", get:s=>(s.stats.made||{}).pie||0, target:40, reward:3000, crystals:15, diff:2 },
+  { id:"q_ore_80", title:"Видобудьте 80 руди", icon:"item_ore", get:s=>(s.stats.made||{}).ore||0, target:80, reward:2500, crystals:10, diff:2 },
+  { id:"q_crops_5000", title:"Зберіть 5000 будь-яких культур", icon:"ui_crate", get:s=>s.stats.cropsHarvested||0, target:5000, reward:3000, crystals:15, diff:2 },
+  { id:"q_produce_600", title:"Зберіть 600 продукції тварин", icon:"ui_heart", get:s=>s.stats.produceCollected||0, target:600, reward:2500, crystals:10, diff:2 },
+  { id:"q_coins_100k", title:"Заробіть 100 000 монет за всю гру", icon:"ui_coins", get:s=>s.stats.coinsEarnedTotal||0, target:100000, reward:4000, crystals:20, diff:2 },
+  { id:"q_barn_3", title:"Збудуйте 3 амбари", icon:"ui_tower", get:s=>countBuildingsOfType("barn"), target:3, reward:4000, crystals:20, diff:2 },
+  { id:"q_coins_1m", title:"Заробіть 1 000 000 монет за всю гру", icon:"ui_chest", get:s=>s.stats.coinsEarnedTotal||0, target:1000000, reward:25000, crystals:100, diff:3 },
+  { id:"q_crops_50k", title:"Зберіть 50 000 будь-яких культур", icon:"ui_trophy", get:s=>s.stats.cropsHarvested||0, target:50000, reward:15000, crystals:80, diff:3 },
+  { id:"q_bread_500", title:"Спечіть 500 хлібів", icon:"item_bread", get:s=>(s.stats.made||{}).bread||0, target:500, reward:12000, crystals:60, diff:3 },
+  { id:"q_gem_50", title:"Знайдіть 50 самоцвітів", icon:"item_gem", get:s=>(s.stats.made||{}).gem||0, target:50, reward:10000, crystals:100, diff:3 },
+  { id:"q_level_99", title:"Досягніть 99 рівня", icon:"ui_star", get:s=>getLevel(), target:99, reward:20000, crystals:150, diff:3 },
 ];
 
 const ACHIEVEMENT_DEFS = [
@@ -1222,7 +1250,8 @@ function claimQuest(id) {
   if (progress < def.target) return;
   state.quests.claimed.push(id);
   state.coins += def.reward;
-  showToast(`Завдання виконано! +${def.reward} 🪙`);
+  state.crystals = (state.crystals || 0) + (def.crystals || 0);
+  showToast(`Завдання виконано! +${def.reward} 🪙${def.crystals ? ` +${def.crystals} 💎` : ""}`);
   saveState();
   renderShop();
   updateTopBar();

@@ -633,7 +633,7 @@ function clearBuildPreview() {
 
 function cellActionPreviewState(cell, tool) {
   // повертає true (зелена/можна), false (червона/не можна) для одної клітинки в прев'ю області
-  if (tool === "hoe") return cell.type === "grass" && !cell.building;
+  if (tool === "hoe") return cell.type === "grass" && !cell.building && !cell.nature;
   if (tool.startsWith("seed:")) return cell.type === "tilled" && !cell.plant;
   if (tool === "harvest") {
     if (!cell.plant) return false;
@@ -769,7 +769,7 @@ function applyAreaAction(x0, y0, x1, y1) {
     for (let gy = minY; gy <= maxY; gy++) {
       for (let gx = minX; gx <= maxX; gx++) {
         const cell = state.grid[gy][gx];
-        if (cell.type === "grass" && !cell.building) { cell.type = "tilled"; tilled++; }
+        if (cell.type === "grass" && !cell.building && !cell.nature) { cell.type = "tilled"; tilled++; }
       }
     }
     msg = tilled > 0 ? `Зорано клітинок: ${tilled} 🟫` : "Тут нема чого орати";
@@ -1016,6 +1016,8 @@ function handleCellAction(x, y) {
           state.inventory[itemId] = (state.inventory[itemId] || 0) + qty;
           used += qty;
           state.stats.produceCollected += qty;
+          state.stats.made = state.stats.made || {};
+          state.stats.made[itemId] = (state.stats.made[itemId] || 0) + qty;
           totalXp += 1;
           gains[itemId] = (gains[itemId] || 0) + qty;
           if (adef.oneTimeHarvest) {
