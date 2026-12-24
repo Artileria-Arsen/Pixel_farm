@@ -664,12 +664,24 @@ function closeShopInfo() {
   const old = document.getElementById("shop-info-overlay");
   if (old) old.remove();
 }
+// емодзі в інфо-вікні (!) -> піксельні іконки
+const INFO_ICONS = {
+  "🔓":"u_lock", "💰":"ui_coins", "⏱️":"ui_clock", "📦":"ui_crate", "🌱":"ui_sprout", "📈":"ui_chartup", "⭐":"ui_star",
+  "🏠":"ui_house", "🍽️":"ui_bread", "🥚":"u_egg", "⚡":"ui_bolt", "🐷":"ui_paw", "🥩":"u_meat", "🍄":"produce_truffle",
+  "🌼":"ui_clover", "🍯":"honey_jar", "💎":"ui_gem", "🐾":"ui_paw", "🔨":"ui_hammer", "🔢":"ui_tower", "⚙️":"ui_gear",
+  "♻️":"ui_chartdown", "🎒":"ui_bag", "🚧":"ui_tools",
+};
+function infoIconHtml(ic) {
+  const src = SPRITES[INFO_ICONS[ic]];
+  return src ? `<img src="${src}" alt="">` : ic;
+}
+
 function showShopInfo(info) {
   closeShopInfo();
   const ov = document.createElement("div");
   ov.id = "shop-info-overlay";
   const linesHtml = info.lines.map(([ic, t]) =>
-    `<div class="si-line"><span class="si-ic">${ic}</span><span class="si-tx">${t}</span></div>`).join("");
+    `<div class="si-line"><span class="si-ic">${infoIconHtml(ic)}</span><span class="si-tx">${t}</span></div>`).join("");
   ov.innerHTML = `
     <div id="shop-info-card">
       <button class="si-close" type="button">✕</button>
@@ -1041,32 +1053,72 @@ function editorRender() {
 }
 
 // ---------- Що нового ----------
-const APP_VERSION = "0.6.1";
+const APP_VERSION = "0.6.2";
 const CHANGELOG = [
-  { v: "0.6.1", lines: [
-    ["💾", "Експорт та імпорт збереження в налаштуваннях: можна перенести прогрес між версіями гри"],
-    ["📲", "Гру можна встановити як застосунок з іконкою на екрані, і вона оновлюватиметься сама"],
-  ]},
-  { v: "0.6.0", lines: [
-    ["🌬️", "Млин отримав справжні текстури: лопаті крутяться завжди, 3 стадії будівництва"],
-    ["🥖", "Пекарня: 3 стадії будівництва; поки нічого не печеться, вона стоїть, а під час роботи в печі вогонь і з димаря йде дим"],
-    ["⛏️", "Шахта з рівнями 1-3: прокачуй її, щоб відкрити металеву руду, самоцвіти та більше слотів"],
-    ["🌳", "Природа: дерева, кущі, камені, пеньки й трава. Коли ти нічого не робиш, на землі потроху виростають кущі"],
-    ["🛠", "Редактор світу (Налаштування): розстав дерева та камені, або розсип одразу 12 штук"],
-    ["🐝", "Новий справжній звук бджіл у пасіці"],
-    ["📋", "Це вікно «Що нового»: воно з'являється після оновлення, а ще його можна відкрити в налаштуваннях"],
-  ]},
-  { v: "0.5.x", lines: [
-    ["🏭", "Переробка: млин, пекарня (консервацію відкладено), одним тапом вікно виробництва"],
-    ["🌼", "6 видів квіткових галявин, склад показує заповненість 274/1000"],
-    ["📋", "Меню будівель знизу екрана, інформація (!) про все в магазині, повзунок кількості"],
-    ["⚡", "Швидша гра на телефоні: вимкнено дрейф туману, стиснені текстури"],
-  ]},
+  { v: "0.6.2",
+    added: [
+      "Нові іконки продуктів: борошно, крохмаль, хліб, пиріг, камінь, руда, вугілля, самоцвіт, деревина, яйце, м'ясо",
+    ],
+    changed: [
+      "Піксельні іконки замість емодзі в інформації (!)",
+      "Нове вікно оновлень",
+    ],
+  },
+  { v: "0.6.1",
+    added: [
+      "Експорт та імпорт збереження в налаштуваннях: можна перенести прогрес між версіями гри",
+      "Гру можна встановити як застосунок з іконкою на екрані, і вона оновлюватиметься сама",
+    ],
+  },
+  { v: "0.6.0",
+    added: [
+      "Шахта з рівнями 1-3: прокачуй її, щоб відкрити металеву руду, самоцвіти та більше слотів",
+      "Природа: дерева, кущі, камені, пеньки й трава. Коли ти нічого не робиш, на землі потроху виростають кущі",
+      "Редактор світу (Налаштування): розстав дерева та камені, або розсип одразу 12 штук",
+      "Це вікно «Що нового»: воно з'являється після оновлення, а ще його можна відкрити в налаштуваннях",
+    ],
+    changed: [
+      "Млин отримав справжні текстури: лопаті крутяться завжди, 3 стадії будівництва",
+      "Пекарня: 3 стадії будівництва; поки нічого не печеться, вона стоїть, а під час роботи в печі вогонь і з димаря йде дим",
+      "Новий справжній звук бджіл у пасіці",
+    ],
+  },
+  { v: "0.5.x",
+    added: [
+      "Переробка: млин, пекарня (консервацію відкладено), одним тапом вікно виробництва",
+      "6 видів квіткових галявин, склад показує заповненість 274/1000",
+      "Меню будівель знизу екрана, інформація (!) про все в магазині, повзунок кількості",
+    ],
+    changed: [
+      "Швидша гра на телефоні: вимкнено дрейф туману, стиснені текстури",
+    ],
+  },
 ];
+const CHANGE_TYPES = [["added","Додано"], ["changed","Змінено"], ["fixed","Виправлено"], ["removed","Прибрано"]];
+function closeChangelog() {
+  const old = document.getElementById("news-overlay");
+  if (old) old.remove();
+}
 function showChangelog() {
-  const lines = [];
-  CHANGELOG.forEach((ver, i) => { lines.push(["🆕", `Версія ${ver.v}`]); ver.lines.forEach(l => lines.push(l)); if (i < CHANGELOG.length - 1) lines.push(["➖", ""]); });
-  showShopInfo({ title: `Що нового (v${APP_VERSION})`, icon: "📋", lines, desc: "Дякуємо, що граєш! Усі зміни зберігаються у твоєму прогресі." });
+  closeChangelog();
+  const body = CHANGELOG.map((ver, i) =>
+    (i ? `<div class="news-ver">Версія ${ver.v}</div>` : "") +
+    CHANGE_TYPES.filter(([k]) => ver[k] && ver[k].length).map(([k, name]) =>
+      `<img class="news-badge" src="${SPRITES['badge_' + k]}" alt="${name}">
+       <ul>${ver[k].map(t => `<li>${t}</li>`).join("")}</ul>`).join("")
+  ).join("");
+  const ov = document.createElement("div");
+  ov.id = "news-overlay";
+  ov.innerHTML = `
+    <div id="news-card">
+      <img id="news-frame" src="${SPRITES['updates_frame']}" alt="Оновлення">
+      <div id="news-version">${APP_VERSION}</div>
+      <div id="news-body">${body}</div>
+      <button id="news-close" type="button" aria-label="Закрити"></button>
+    </div>`;
+  ov.addEventListener("click", (e) => { if (e.target === ov) closeChangelog(); });
+  ov.querySelector("#news-close").onclick = closeChangelog;
+  document.body.appendChild(ov);
   try { localStorage.setItem("pf_seen_version", APP_VERSION); } catch (e) {}
 }
 function maybeShowChangelog() {
