@@ -1067,4 +1067,4 @@
 
 #start-btn:disabled { opacity: 0.55; }
 #load-info { color: #ffe9bd; font-size: 11px; text-shadow: 0 1px 2px #000; text-align: center; }
-#fps-box { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 2px); right: 6px; z-index: 600; pointer-events: none; font: 10px/1.2 monospace; color: #ffe9bd; opacity: 0.75; text-shadow: 0 1px 2px #000; }
+#fps-box { position: absolute; top: calc(100% + 3px); left: 0; right: 0; text-align: center; pointer-events: none; font: bold 11px/1.4 monospace; color: #ffe9bd; white-space: nowrap; }

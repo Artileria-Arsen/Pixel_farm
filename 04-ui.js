@@ -1052,8 +1052,13 @@ function editorRender() {
 }
 
 // ---------- Що нового ----------
-const APP_VERSION = "0.6.7";
+const APP_VERSION = "0.6.8";
 const CHANGELOG = [
+  { v: "0.6.8",
+    changed: [
+      "Лічильник FPS переїхав на бокову панель",
+    ],
+  },
   { v: "0.6.7",
     added: [
       "Лічильник FPS у правому верхньому куті",

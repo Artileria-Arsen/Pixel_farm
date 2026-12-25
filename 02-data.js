@@ -115,7 +115,7 @@ function pickVariant(list, x, y) {
 
 const GRID_SIZE = 36;
 const OLD_GRID_SIZE = 12;
-const GAME_VERSION = "v0.6.7";
+const GAME_VERSION = "v0.6.8";
 const TILE_W = 144;   // ширина ромба тайлу на екрані
 const TILE_H = 112;   // висота ромба тайлу (пропорція ~0.775, як у нових тайлах)
 const DAY_LENGTH_MIN = 6;

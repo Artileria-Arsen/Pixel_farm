@@ -290,16 +290,17 @@ document.getElementById("start-btn").addEventListener("click", startGame);
   document.addEventListener("keydown", unlock);
 })();
 
-/* ===== Лічильник FPS у правому верхньому куті ===== */
+/* ===== Лічильник FPS на боковій панелі ===== */
 (function () {
   const app = document.getElementById("app");
   if (!app) return;
   const box = document.createElement("div");
   box.id = "fps-box";
-  app.appendChild(box);
   let frames = 0, since = performance.now();
   function count(t) {
     frames++;
+    const tag = document.getElementById("shop-version-tag");
+    if (tag && box.parentNode !== tag) tag.appendChild(box); // панель могла перемалюватись
     if (t - since >= 1000) {
       box.textContent = "FPS " + Math.round(frames * 1000 / (t - since));
       frames = 0; since = t;
