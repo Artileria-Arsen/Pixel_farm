@@ -26,6 +26,16 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== self.location.origin) return;       // шрифти Google та інше - як є
   if (req.headers.has("range")) return;                   // звук/відео з Range - напряму з мережі
 
+  if (/\.(png|jpg|jpeg|webp|gif)$/i.test(url.pathname)) {
+    const fresh = fetch(req).then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      return res;
+    });
+    e.waitUntil(fresh.catch(() => {}));
+    e.respondWith(caches.match(req).then((hit) => hit || fresh));
+    return;
+  }
+
   e.respondWith(
     fetch(req)
       .then((res) => {
