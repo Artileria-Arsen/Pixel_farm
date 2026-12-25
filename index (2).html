@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Тиха Долина</title>
+<link rel="stylesheet" href="style.css?v=0.6.9">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3f2812">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+// вікно "Встановити гру"
+(function () {
+  if (navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) return; // вже відкрито з головного екрана
+  var deferred = null, box;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function () { if (box) box.remove(); });
+  window.addEventListener('DOMContentLoaded', function () {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    var css = 'display:block;width:100%;margin-top:12px;padding:14px;border-radius:12px;font:700 18px sans-serif;cursor:pointer;';
+    box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px';
+    box.innerHTML = '<div style="max-width:340px;max-height:100%;overflow:auto;background:#3f2812;color:#fff3d6;border:3px solid #c89b54;border-radius:18px;padding:20px;text-align:center;font:16px sans-serif">'
+      + '<img src="icons/icon-192.png" alt="" width="80" height="80">'
+      + '<div style="font:700 22px sans-serif;margin:8px 0">Встанови гру «Тиха Долина»</div>'
+      + '<div id="inst-help">Іконка гри з\u2019явиться на головному екрані.</div>'
+      + '<button id="inst-yes" style="' + css + 'background:#4f9a2f;color:#fff;border:0">⬇ Встановити</button>'
+      + '<button id="inst-no" style="' + css + 'background:none;color:#fff3d6;border:1px solid #c89b54">Грати без встановлення</button></div>';
+    document.body.appendChild(box);
+    box.querySelector('#inst-no').onclick = function () { box.remove(); };
+    box.querySelector('#inst-yes').onclick = function () {
+      if (deferred) {
+        deferred.prompt();
+        deferred.userChoice.then(function (c) { if (c.outcome === 'accepted') box.remove(); });
+        deferred = null;
+        return;
+      }
+      box.querySelector('#inst-help').innerHTML = ios
+        ? 'Натисни <b>«Поділитися»</b> у браузері, потім <b>«На Початковий екран»</b>.'
+        : 'Натисни <b>⋮</b> у браузері, потім <b>«Встановити застосунок»</b> або <b>«Додати на головний екран»</b>.';
+    };
+  });
+})();
+</script>
+</head>
+<body>
+
+<div id="welcome">
+  <audio id="menu-music" loop src="audio/menu-music.mp3"></audio>
+
+  <div id="menu-bg-wrap">
+    <div id="menu-bg-track">
+      <img src="images/image.png" alt="">
+      <img src="images/image_2.png" alt="">
+      <img src="images/image.png" alt="">
+      <img src="images/image_2.png" alt="">
+    </div>
+  </div>
+
+  <div id="menu-main">
+    <img id="menu-title-img" src="images/menu-title-img.png" alt="Тиха Долина">
+    <div id="menu-buttons">
+      <button class="pixel-btn" id="start-btn"><span class="picon"><img src="" data-sprite="menu_icon_start" alt=""></span> <span class="mtext">Почати гру</span></button>
+      <button class="pixel-btn" id="achievements-btn"><span class="picon"><img src="" data-sprite="menu_icon_achievements" alt=""></span> <span class="mtext">Досягнення</span></button>
+      <button class="pixel-btn" id="settings-btn"><span class="picon"><img src="" data-sprite="menu_icon_settings" alt=""></span> <span class="mtext">Налаштування</span></button>
+      <button class="pixel-btn" id="exit-btn"><span class="picon"><img src="" data-sprite="menu_icon_exit" alt=""></span> <span class="mtext">Вийти з гри</span></button>
+    </div>
+  </div>
+
+  <div id="welcome-version">v0.6.9</div>
+
+  <div id="lang-anchor">
+    <div class="pixel-panel" id="lang-btn"><span class="globe">🌐</span> <span class="mtext">Мова</span>: <span id="lang-current">УКР</span></div>
+    <div class="pixel-panel" id="lang-panel">
+      <div class="lang-option active" data-lang="УКР">Українська</div>
+      <div class="lang-option" data-lang="ENG">English</div>
+    </div>
+  </div>
+
+  <!-- Панель налаштувань -->
+  <div id="settings-overlay" class="frame-overlay">
+    <div class="frame-panel" id="settings-panel">
+      <button class="frame-close" id="settings-close">✕</button>
+      <div class="frame-body">
+        <div id="settings-tabs">
+          <div class="settings-tab" id="settings-tab-sound" style="flex-direction:column; align-items:stretch; gap:10px; cursor:default;">
+            <div style="display:flex; align-items:center; gap:10px; padding:0 4px;">
+              <button id="music-mute-btn" class="mute-toggle-btn">🎵</button>
+              <span class="mtext" data-key="music" style="font-size: 0.68em; min-width:56px;">Музика</span>
+              <input type="range" id="music-volume-slider" min="0" max="100" value="50" style="flex:1; accent-color:#c9922f; cursor:pointer;">
+              <span id="music-volume-value" style="font-size: 0.68em; min-width:34px; text-align:right;">50%</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; padding:0 4px;">
+              <button id="sfx-mute-btn" class="mute-toggle-btn">🔊</button>
+              <span class="mtext" data-key="sound" style="font-size: 0.68em; min-width:56px;">Звук</span>
+              <input type="range" id="sfx-volume-slider" min="0" max="100" value="50" style="flex:1; accent-color:#c9922f; cursor:pointer;">
+              <span id="sfx-volume-value" style="font-size: 0.68em; min-width:34px; text-align:right;">50%</span>
+            </div>
+          </div>
+          <div class="settings-tab"><span class="ticon2">🖼️</span><span class="mtext" data-key="graphics">Графіка</span><span class="soon mtext" data-key="soon">незабаром</span></div>
+          <div class="settings-tab"><span class="ticon2">🕹️</span><span class="mtext" data-key="controls">Керування</span><span class="soon mtext" data-key="soon">незабаром</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Панель досягнень -->
+  <div id="achievements-overlay" class="frame-overlay">
+    <div class="frame-panel" id="achievements-panel">
+      <button class="frame-close" id="achievements-close">✕</button>
+      <div class="frame-body">
+        <div id="achievements-empty">
+          <span class="aicon">🏆</span>
+          <p class="mtext" data-key="noAch">Поки що досягнень немає</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/01-menu.js?v=0.6.9"></script>
+
+<div id="app" style="display:none;">
+  <div id="topbar">
+    <div id="currency-wrap">
+      <div class="currency-bar" id="coins-bar">
+        <div class="currency-medal"><img src="" id="coins-medal-img" alt=""></div>
+        <div class="currency-plate" id="coins-plate"><span id="coins-val">0</span></div>
+      </div>
+      <div class="currency-bar" id="crystals-bar">
+        <div class="currency-medal"><img src="" id="crystals-medal-img" alt=""></div>
+        <div class="currency-plate" id="crystals-plate"><span id="crystals-val">0</span></div>
+      </div>
+    </div>
+    <div id="helphint">тап — дія · свайп — рух · pinch — зум</div>
+    <button id="mode-switch-btn" onclick="toggleEditorMode()" style="display:none;">🛠️ Режим: прапорці</button>
+    <div id="xpwrap" onclick="showLevelUp(getLevel())">
+      <div id="levellabel">Рівень 1</div>
+      <div id="xpbar-bg"><div id="xpbar-fill"></div></div>
+    </div>
+    </div>
+
+  <div id="viewport">
+    <div id="worldborder">
+      <div id="fog-layer"></div>
+      <div id="worldborder-water">
+        <div id="dock-scene">
+          <div id="dock-pier"><img src="" draggable="false" alt=""></div>
+        </div>
+      </div>
+      <img id="trader-boat" src="" draggable="false" alt="">
+      <div id="trader-npc"><img src="" draggable="false" alt=""></div>
+      <img id="trader-stall" src="" draggable="false" alt="">
+      <div id="trader-hitarea"></div>
+      <canvas id="debug-grid-canvas"></canvas>
+    </div>
+    <div id="gridwrap"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="flag-toolbar">
+    <div id="flag-toolbar-title">🚩 Розстав прапорці (тапни на карті)</div>
+    <div id="flag-buttons">
+      <button class="flag-type-btn" data-flag="river" onclick="setFlagMode('river')">🌊 Річка (початок→кінець)</button>
+      <button class="flag-type-btn" data-flag="dock" onclick="setFlagMode('dock')">⚓ Причал</button>
+      <button class="flag-type-btn" data-flag="boat" onclick="setFlagMode('boat')">🚤 Шлях човна (звідки→куди)</button>
+      <button class="flag-type-btn" data-flag="fogYes" onclick="setFlagMode('fogYes')">🌫️ Тут має бути туман</button>
+      <button class="flag-type-btn" data-flag="fogNo" onclick="setFlagMode('fogNo')">☀️ Тут туману НЕ має бути</button>
+    </div>
+    <div id="flag-status">Обери тип прапорця, потім тапни по карті</div>
+    <div class="flag-toolbar-actions">
+      <button id="flag-clear-btn" onclick="clearFlags()">🗑️ Очистити</button>
+      <button id="flag-done-btn" onclick="showFlagResults()">✅ Готово</button>
+    </div>
+  </div>
+
+  <div id="flag-results-overlay">
+    <div id="flag-results-panel">
+      <div id="flag-results-title">📋 Координати прапорців</div>
+      <pre id="flag-results-text"></pre>
+      <button id="flag-results-close" onclick="closeFlagResults()">Закрити</button>
+    </div>
+  </div>
+
+  <div id="editor-toolbar">
+    <div id="editor-toolbar-title">🛠️ Редактор сцени</div>
+    <div id="editor-add-buttons">
+      <button class="editor-add-btn" onclick="addSceneAsset('pier')">⚓ + Пірс</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('shore')">🏖️ + Набережна</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('shore2')">🏖️ + Набережна 2</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('river1')">🏞️ + Річка 1</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('river2')">🏞️ + Річка 2</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('river3')">🏞️ + Річка 3</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('river4')">🏞️ + Річка 4</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('river5')">🏞️ + Річка 5</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('water')">🌊 + Вода</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('boatStart')">⛵ Човен: старт</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('boatEnd')">⛵ Човен: фініш</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('trader')">🧑‍🌾 Торговець</button>
+      <button class="editor-add-btn" onclick="addSceneAsset('stall')">🏪 Будка</button>
+    </div>
+    <div id="editor-hint">Тягни за тіло — рух. За кутові квадратики — розмір. За кружечок зверху — нахил.</div>
+    <div id="editor-list"></div>
+    <div class="flag-toolbar-actions">
+      <button id="editor-clear-btn" onclick="clearSceneAssets()">🗑️ Очистити все</button>
+      <button id="editor-done-btn" onclick="showSceneResults()">✅ Готово</button>
+    </div>
+  </div>
+
+  <div id="scene-results-overlay">
+    <div id="flag-results-panel">
+      <div id="flag-results-title">📋 Розміщення об'єктів сцени</div>
+      <pre id="scene-results-text"></pre>
+      <button id="flag-results-close" onclick="closeSceneResults()">Закрити</button>
+    </div>
+  </div>
+  <div id="levelup"><div class="lvl-title"></div><div class="lvl-msg"></div></div>
+
+  <div id="lvlup-overlay" class="frame-overlay">
+    <div class="frame-panel" id="lvlup-panel">
+      <button class="frame-close" id="lvlup-close">✕</button>
+      <div class="frame-body" id="lvlup-body">
+        <div id="lvlup-starwrap">
+          <img id="lvlup-star" src="" draggable="false">
+        </div>
+        <div id="lvlup-levelnav">
+          <button id="lvlup-prev" class="lvlup-navbtn">‹</button>
+          <div id="lvlup-levelname">РІВЕНЬ <span id="lvlup-levelnum">1</span></div>
+          <button id="lvlup-next" class="lvlup-navbtn">›</button>
+        </div>
+        <div id="lvlup-tiername"></div>
+        <div class="lvlup-section">
+          <div class="lvlup-label">Прогрес</div>
+          <div class="lvlup-bar"><div class="lvlup-bar-fill" id="lvlup-bar-fill"></div></div>
+          <div class="lvlup-xptext" id="lvlup-xptext"></div>
+        </div>
+        <div class="lvlup-section">
+          <div class="lvlup-label">Нагорода за цей рівень:</div>
+          <div id="lvlup-rewards"></div>
+        </div>
+        <button id="lvlup-claim">Забрати</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toolbar"></div>
+  <button id="toolbar-toggle" aria-label="Сховати/показати панель">‹</button>
+
+  <div id="shop-overlay">
+    <div id="shop-modal" class="skin-wood">
+      <div id="shop-header" class="skin-wood">
+        <div class="title" id="shop-title">🛒 Магазин</div>
+        <button id="shop-close" class="skin-wood"></button>
+      </div>
+      <div id="shop-card-body" class="skin-wood">
+        <div id="shop-tabs"></div>
+        <div id="shop-body" class="skin-wood"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="warehouse-overlay">
+    <div id="warehouse-box">
+      <button id="warehouse-close">✕</button>
+      <div id="warehouse-title">Склад</div>
+      <div id="warehouse-capacity"></div>
+      <div id="warehouse-grid"></div>
+    </div>
+  </div>
+
+  <div id="seedwheel-overlay">
+    <div id="seedwheel-backdrop"></div>
+    <div id="seedwheel-items"></div>
+  </div>
+
+  <div id="trader-shop-overlay">
+    <div id="trader-stage">
+      <img id="trader-scene" src="" alt="">
+      <div id="trader-gold-badge"><span id="trader-gold-ic">🪙</span><span id="trader-gold-amt">0</span></div>
+      <div class="trader-zone" data-id="corn"      style="left:11%;   top:64%; width:12.8%; height:30%;"></div>
+      <div class="trader-zone" data-id="sunflower" style="left:23.9%; top:64%; width:12.8%; height:30%;"></div>
+      <div class="trader-zone" data-id="double"    style="left:36.8%; top:64%; width:12.8%; height:30%;"></div>
+      <div id="trader-buy-hint"></div>
+      <div id="trader-toast"></div>
+      <div id="trader-confirm-overlay">
+        <div id="trader-confirm-box" class="skin-wood">
+          <div id="trader-confirm-name"></div>
+          <div id="trader-confirm-price"></div>
+          <div id="trader-confirm-btns">
+            <button id="trader-confirm-yes">Так</button>
+            <button id="trader-confirm-no">Ні</button>
+          </div>
+        </div>
+      </div>
+      <button id="trader-shop-close">✕</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="02-data.js?v=0.6.9"></script>
+<script src="03-render.js?v=0.6.9"></script>
+<script src="04-ui.js?v=0.6.9"></script>
+<script src="05-controls.js?v=0.6.9"></script>
+<script src="06-init-sprites.js?v=0.6.9"></script>
+<script>
+// установлення як застосунок + автооновлення (працює лише коли гра відкрита по http/https, наприклад з GitHub Pages)
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
