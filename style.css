@@ -1067,3 +1067,14 @@
 #start-btn:disabled { opacity: 0.55; }
 #load-info { color: #ffe9bd; font-size: 11px; text-shadow: 0 1px 2px #000; text-align: center; }
 #fps-box { position: absolute; top: calc(100% + 3px); left: 0; right: 0; text-align: center; pointer-events: none; font: bold 11px/1.4 monospace; color: #ffe9bd; white-space: nowrap; }
+
+/* ===== День і ніч ===== */
+#night-shade { position: absolute; inset: 0; pointer-events: none; z-index: 5; transition: background 1s linear; }
+#night-lights { position: absolute; left: 50%; top: 50%; transform-origin: center center; pointer-events: none; z-index: 6; }
+#night-lights i { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,190,80,0.5), rgba(255,170,60,0.18) 55%, transparent); }
+/* ===== Нова рамка складу ===== */
+#warehouse-box { background-image: url(wh_frame.png) !important; width: min(460px, 96vw, 62vh); max-width: none; aspect-ratio: 1001 / 1356; max-height: none; padding: 0; container-type: inline-size; }
+#warehouse-title { top: 3.4%; left: 18%; right: 18%; font-size: 4.6cqw; }
+#warehouse-capacity { top: 11.8%; left: 22%; right: 26%; font-size: 2.6cqw; }
+#warehouse-close { left: 88%; right: auto; top: 3%; width: 10.5%; height: 7.8%; border-radius: 8px; background: transparent; border: 0; color: transparent; }
+#warehouse-grid { position: absolute; left: 9%; right: 9%; top: 17%; bottom: 10%; align-content: start; }

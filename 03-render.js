@@ -268,7 +268,7 @@ function renderCell(x, y, now) {
     }
     const variantIdx = bdef0.spriteVariants ? ((cell.building.variant != null ? cell.building.variant : (x * 7 + y * 13)) % bdef0.spriteVariants.length) : null;
     const prodReady = (bdef0.production && !cell.building.constructing && cell.building.jobs && cell.building.jobs.some(j => now >= j.readyAt)) ? 1 : 0;
-    const artKeyExtra = bdef0.art ? ((bdef0.art.kind === "bakery" && bakeryIsWorking(cell.building, now)) ? ":work" : "") + (bdef0.levels ? ":L" + (cell.building.level || 1) : "") : "";
+    const artKeyExtra = bdef0.art ? (((bdef0.art.kind === "bakery" || bdef0.art.kind === "works") && bakeryIsWorking(cell.building, now)) ? ":work" : "") + (bdef0.levels ? ":L" + (cell.building.level || 1) : "") : "";
     const buildKey = cell.building.buildingId + (cell.building.constructing ? ":constructing:" + (stageSprite || "") : "") + (variantIdx != null ? ":v" + variantIdx : "") + (prodReady ? ":rdy" : "") + artKeyExtra;
     if (rstate.html !== buildKey) {
       const bdef = bdef0;
@@ -950,12 +950,15 @@ function handleCellAction(x, y) {
       msg = `Відкриється на рівні ${tier.unlockLevel}`;
     } else if (!canPlaceBuilding(state.grid, origin.x, origin.y, buildId)) {
       msg = "Тут не вистачає вільного місця — обери порожню ділянку трави";
+    } else if (!hasMats(building.materials)) {
+      msg = "Потрібні матеріали: " + matText(building.materials);
     } else if (state.coins < tier.cost) {
       msg = "Не вистачає монет 🪙";
     } else {
       placeBuilding(state.grid, origin.x, origin.y, buildId);
       state.grid[origin.y][origin.x].building.paidCost = tier.cost;
       state.coins -= tier.cost;
+      takeMats(building.materials);
       state.xp += building.xp;
       if (building.buildMs) {
         const mins = Math.round(growDuration(building.buildMs) / 60000);

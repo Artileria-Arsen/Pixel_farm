@@ -125,14 +125,44 @@ function setupTouchControls() {
 
 /* ===================== ДЕНЬ / НІЧ ===================== */
 let _wasNight = null;
+// цикл 20 хв: 13 день, 1 вечір, 5 ніч, 1 ранок
+function nightState(now) {
+  const m = (now / 60000) % 20;
+  if (m < 13) return { dark: 0, warm: 0 };
+  if (m < 14) return { dark: m - 13, warm: Math.sin((m - 13) * Math.PI) };
+  if (m < 19) return { dark: 1, warm: 0 };
+  return { dark: 20 - m, warm: Math.sin((m - 19) * Math.PI) };
+}
+let _nightAt = 0, _nightEl = null, _lightsEl = null, _lightsSig = "";
 function updateDayNight(now) {
-  const dayMs = DAY_LENGTH_MIN * 60 * 1000;
-  const elapsedInDay = (now - state.dayStartedAt) % dayMs;
-  const dayProgress = elapsedInDay / dayMs;
-  const isNight = dayProgress > 0.62 && dayProgress < 0.97;
-  if (isNight === _wasNight) return;
-  _wasNight = isNight;
-  document.getElementById("app").style.background = isNight ? "var(--bg-sky-night)" : "var(--bg-sky)";
+  const view_ = document.getElementById("viewport"), wrap = document.getElementById("gridwrap");
+  if (!view_ || !wrap) return;
+  if (!_nightEl) {
+    _nightEl = document.createElement("div"); _nightEl.id = "night-shade";
+    _lightsEl = document.createElement("div"); _lightsEl.id = "night-lights";
+    view_.append(_nightEl, _lightsEl);
+  }
+  // світло рухається разом з картою
+  if (_lightsEl.style.transform !== wrap.style.transform) _lightsEl.style.transform = wrap.style.transform;
+  if (now - _nightAt < 500) return;
+  _nightAt = now;
+  const st = nightState(Date.now());
+  _nightEl.style.background = st.warm > st.dark * 0.8 ? `rgba(200,90,30,${(st.warm * 0.25).toFixed(2)})` : `rgba(8,14,90,${(st.dark * 0.6).toFixed(2)})`;
+  _lightsEl.style.opacity = st.dark.toFixed(2);
+  _lightsEl.style.display = st.dark > 0 ? "" : "none";
+  if (st.dark <= 0) return;
+  _lightsEl.style.width = wrap.style.width; _lightsEl.style.height = wrap.style.height;
+  _lightsEl.style.marginLeft = getComputedStyle(wrap).marginLeft; _lightsEl.style.marginTop = getComputedStyle(wrap).marginTop;
+  const totalW = parseFloat(wrap.style.width) || wrap.offsetWidth;
+  let html = "";
+  state.grid.forEach((row, y) => row.forEach((cell, x) => {
+    const b = cell.building, def = b && BUILDINGS[b.buildingId];
+    if (!def || b.constructing || !(def.production || def.capacityBonus)) return;
+    const size = def.size || { w: 1, h: 1 }, cx = x + (size.w - 1) / 2, cy = y + (size.h - 1) / 2;
+    const r = TILE_W * size.w * 0.55;
+    html += `<i style="left:${totalW / 2 + (cx - cy) * TILE_W / 2 - r}px;top:${(cx + cy) * TILE_H / 2 - r}px;width:${2 * r}px;height:${2 * r}px"></i>`;
+  }));
+  if (html !== _lightsSig) { _lightsSig = html; _lightsEl.innerHTML = html; }
 }
 
 /* ===================== GAME LOOP ===================== */

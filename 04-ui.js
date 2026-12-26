@@ -755,7 +755,7 @@ function animalInfo(animal, home) {
     lines.push(["🍽️", `Корм не потрібен`]);
     lines.push(["🌼", `Потрібні квіткові галявини поруч (до 3 клітинок)`]);
     lines.push(["🍯", `Мед: ${animal.produceMin}–${animal.produceMax} шт. кожні ${fmtDur(growDuration(60*60*1000))} (1 квітка) або ${fmtDur(growDuration(40*60*1000))} (2+ квітки)`]);
-    lines.push(["💎", `Мед продається за кристали: ${PRODUCE.honey.sellPrice} за 1 шт.`]);
+    lines.push(["💰", `Банка меду: ${PRODUCE.honey.sellPrice} ${shopCoinImg()}`]);
   }
   lines.push(["💰", `Ціна: ${animal.cost} ${shopCoinImg()}`]);
   lines.push(["⭐", `Досвід: +${animal.xp} XP за покупку`]);
@@ -765,7 +765,7 @@ function animalInfo(animal, home) {
 function buildingInfo(b, tier) {
   const lines = [
     ["🔓", `Відкривається на рівні ${tier.unlockLevel}`],
-    ["💰", `Ціна: ${tier.cost} ${shopCoinImg()}`],
+    ["💰", `Ціна: ${tier.cost} ${shopCoinImg()}`], ...(b.materials ? [["📦", "Матеріали: " + matText(b.materials)]] : []),
   ];
   if (b.buildMs) lines.push(["🔨", `Будівництво: ${fmtDur(growDuration(b.buildMs))}`]);
   if (b.slots) {
@@ -826,6 +826,10 @@ function buildArt(bdef, cell, stageSprite, now) {
     const box = mk(key);
     const faded = !stageSprite ? "opacity:0.55;filter:grayscale(0.4);" : "";
     return { html: img(key, faded), box };
+  }
+  if (bdef.art.kind === "works") {
+    const key = bakeryIsWorking(b, now) ? bdef.art.work : bdef.sprite;
+    return { html: img(key) + bubble, box: mk(key) };
   }
   if (bdef.art.kind === "mill") {
     const box = mk("bld_mill_body");
@@ -1052,8 +1056,19 @@ function editorRender() {
 }
 
 // ---------- Що нового ----------
-const APP_VERSION = "0.6.11";
+const APP_VERSION = "0.7.0";
 const CHANGELOG = [
+  { v: "0.7.0",
+    added: [
+      "Лісопилка, кузня та обсерваторія-лабораторія",
+      "День і ніч зі світлом у вікнах",
+    ],
+    changed: [
+      "Мед продається за монети: 150 за банку",
+      "Нове вікно складу",
+      "Для прокачки шахти потрібні матеріали",
+    ],
+  },
   { v: "0.6.11",
     fixed: [
       "Повзунок «Музика» тепер змінює гучність музики в головному меню",
@@ -1314,6 +1329,8 @@ function prodCollect(ox, oy, onlyIdx) {
     const r = RECIPES[j.recipeId];
     const wanted = (onlyIdx == null || onlyIdx === i) && now >= j.readyAt;
     if (!wanted) { keep.push(j); return; }
+    const boost = PRODUCE[r.output.id] && PRODUCE[r.output.id].boost;
+    if (boost) { applyBoost(boost); gains[r.output.id] = (gains[r.output.id] || 0) + 1; xp += r.xp; return; }
     if (used + r.output.qty > cap) { full = true; keep.push(j); return; }
     state.inventory[r.output.id] = (state.inventory[r.output.id] || 0) + r.output.qty;
     used += r.output.qty;
@@ -1366,6 +1383,8 @@ function prodUpgrade(x, y) {
   if (!next) { showToast("Вже максимальний рівень"); return; }
   if (getLevel() < next.reqLevel) { showToast(`Для прокачки потрібен рівень гравця ${next.reqLevel}`); return; }
   if (state.coins < next.cost) { showToast("Не вистачає монет"); sfx("sfx_out_of_resource"); return; }
+  if (!hasMats(next.materials)) { showToast("Потрібно: " + matText(next.materials)); sfx("sfx_out_of_resource"); return; }
+  takeMats(next.materials);
   state.coins -= next.cost;
   b.level = lv + 1;
   state.xp += 50 * lv;
@@ -1465,7 +1484,7 @@ function prodRenderInto(body, titleEl) {
     add(`<div class="shop-row skin-wood sr2 pr-rec${why ? " cant" : ""}" data-act="start" data-id="${id}">
       <div class="sr-top">
         <div class="sicon">${prodItemHtml(r.output.id)}</div>
-        <div class="sinfo"><div class="sname">${r.name}</div><div class="sdetail">⏱ ${fmtDur(growDuration(r.ms))} · ⭐ ${r.xp} · Продаж ${out ? out.sellPrice : "?"}<img class="coin-ic" src="${SPRITES['shopui_coin']}"></div></div>
+        <div class="sinfo"><div class="sname">${r.name}</div><div class="sdetail">⏱ ${fmtDur(growDuration(r.ms))} · ⭐ ${r.xp} · ${out && out.boost ? "діє при зборі" : `Продаж ${out ? out.sellPrice : "?"}<img class="coin-ic" src="${SPRITES['shopui_coin']}">`}</div></div>
       </div>
       <div class="pr-line"><span class="pr-lbl">Треба:</span>${prodInputsHtml(r)}</div>
       <div class="pr-line"><span class="pr-lbl">Вийде:</span>${prodOutHtml(r)}</div>
@@ -1646,7 +1665,7 @@ function renderShop() {
       const limitDetail = b.maxCount != null ? ` · ${builtCount}/${b.maxCount}` : "";
       row({
         spriteOrIcon: b.sprite || (b.spriteVariants && b.spriteVariants[0]) || b.icon, name: b.name,
-        detail: slotsDetail + limitDetail,
+        detail: slotsDetail + limitDetail + (b.materials ? " · " + matText(b.materials) : ""),
         price: tier.cost, canAfford: state.coins >= tier.cost && !atLimit,
         onBuy: () => {
           if (atLimit) { showToast(`Ліміт досягнуто: максимум ${b.maxCount} (${b.name})`); return; }
@@ -2294,4 +2313,18 @@ function sellAllOf(itemId) {
   sfx('sfx_buy', 0.7);
   showToast(def.currency === "crystal" ? `Продано ${count}x ${def.name}: +${earned}💎` : `Продано ${count}x ${def.name}: +${earned}🪙`);
   updateTopBar(); renderWarehouse(); renderShop(); renderToolbar(); saveState();
+}
+
+Object.assign(ART_DIMS, {"bld_saw_1": [480, 245], "bld_saw_2": [480, 308], "bld_saw_3": [480, 316], "bld_forge_1": [480, 281], "bld_forge_2": [480, 334], "bld_forge_3": [480, 336], "bld_lab_1": [480, 267], "bld_lab_2": [480, 351], "bld_lab_3": [480, 344], "bld_saw_work": [480, 317], "bld_lab_work": [480, 333], "bld_forge_work": [480, 651]});
+function matText(m) { return Object.entries(m || {}).map(([id, q]) => `${getItemDef(id).name} ×${q}`).join(", "); }
+function hasMats(m) { return Object.entries(m || {}).every(([id, q]) => (state.inventory[id] || 0) >= q); }
+function takeMats(m) { for (const [id, q] of Object.entries(m || {})) state.inventory[id] -= q; }
+// лабораторія: готова партія одразу прискорює все, що зараз росте/виробляється
+function applyBoost(kind) {
+  const now = Date.now();
+  for (const row of state.grid) for (const cell of row) {
+    if (kind === "crops" && cell.plant && CROPS[cell.plant.cropId]) cell.plant.plantedAt -= growDuration(CROPS[cell.plant.cropId].growMs) / 2;
+    if (kind === "animals") for (const a of cell.animalSlots || []) if (a && a.cycleStart != null && ANIMALS[a.type]) a.cycleStart -= growDuration(ANIMALS[a.type].produceMs || 0) / 2;
+    if (kind === "jobs" && cell.building) for (const j of cell.building.jobs || []) if (j.readyAt > now) j.readyAt -= (j.readyAt - now) / 2;
+  }
 }
