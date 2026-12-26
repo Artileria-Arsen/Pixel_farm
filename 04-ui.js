@@ -180,6 +180,7 @@ function openSeedWheel(mode) {
 }
 
 function closeSeedWheel() {
+  document.getElementById("seedwheel-overlay").style.pointerEvents = "";
   document.getElementById("seedwheel-overlay").classList.remove("show");
   seedWheelItemEls.forEach(el => el.classList.remove("hover"));
   seedWheelHoveredEl = null;
@@ -249,6 +250,7 @@ function renderToolbar() {
   const level = getLevel();
   const bar = document.getElementById("toolbar");
   bar.innerHTML = "";
+  moveSync();
 
   function addBtn({ id, iconHtml, label, small }, parent) {
     const btn = document.createElement("button");
@@ -276,6 +278,7 @@ function renderToolbar() {
   addBtn({ id: "hoe", iconHtml: spriteImg("icon_till"), label: "Зорати" }, toolScrollGroup);
   addBtn({ id: "harvest", iconHtml: spriteImg("icon_collect"), label: "Зібрати" }, toolScrollGroup);
   addBtn({ id: "collect", iconHtml: `<img src="${SPRITES['icon_hand_collect'] || ''}" style="object-fit:contain;image-rendering:pixelated;vertical-align:middle;">`, label: "Тварини" }, toolScrollGroup);
+  addBtn({ id: "move", iconHtml: `<img src="${SPRITES.ui_tools}" alt="" style="width:100%;height:100%;object-fit:contain">`, label: "Перенести" }, toolScrollGroup);
   addModalBtn({ iconHtml: spriteImg("icon_quests"), label: "Завдання", tab: "quests" }, toolScrollGroup);
   addModalBtn({ iconHtml: spriteImg("icon_stats"), label: "Статистика", tab: "stats" }, toolScrollGroup);
   addModalBtn({ iconHtml: spriteImg("icon_settings_menu"), label: "Налашт.", tab: "settings" }, toolScrollGroup);
@@ -512,7 +515,34 @@ function bmenuRefresh(force) {
     const seg = el.querySelector(sel);
     if (force || seg.dataset.h !== html) { seg.innerHTML = html; seg.dataset.h = html; bmenuFit(seg); }
   }
+  bmenuSpeedBtn(el, cell, st);
   bmenuPosition();
+}
+
+// Пришвидшення будівництва за кристали: 2 за кожну хвилину, мінімум 5
+function bmenuSpeedBtn(el, cell, st) {
+  let btn = el.querySelector(".bm-speed");
+  if (!st.constructing) { if (btn) btn.remove(); return; }
+  const b = cell.building;
+  const cost = () => Math.max(5, Math.ceil((b.readyAt - Date.now()) / 60000) * 2);
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.className = "bm-speed";
+    btn.type = "button";
+    ["pointerdown", "pointerup", "touchstart"].forEach(t => btn.addEventListener(t, e => e.stopPropagation()));
+    el.appendChild(btn);
+  }
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    const price = cost();
+    if ((state.crystals || 0) < price) { showToast(`Не вистачає кристалів: треба ${price} 💎`); return; }
+    if (!(btn._until > Date.now())) { btn._until = Date.now() + 3000; btn.textContent = `Точно? −${price} 💎`; return; }
+    state.crystals -= price;
+    b.readyAt = Date.now();
+    showToast(`Будівництво пришвидшено: −${price} 💎`);
+    updateTopBar(); saveState(); closeBuildingMenu();
+  };
+  if (!(btn._until > Date.now())) btn.textContent = `⚡ Добудувати за ${cost()} 💎`;
 }
 
 function bmenuSafeRect() {
@@ -807,6 +837,11 @@ function bakeryIsWorking(b, now) {
 
 // Повертає { html, box:{w,h} }: спрайт приклеєний до низу по центру, масштаб 480px арту = bdef.art.w
 function buildArt(bdef, cell, stageSprite, now) {
+  const art = buildArtBase(bdef, cell, stageSprite, now);
+  if (art && !cell.building.constructing && (bdef.production || bdef.capacityBonus)) art.html = '<i class="night-glow"></i>' + art.html;
+  return art;
+}
+function buildArtBase(bdef, cell, stageSprite, now) {
   const b = cell.building;
   const dim = (k) => ART_DIMS[k] || [480, 400];
   const mk = (key) => {
@@ -1068,6 +1103,9 @@ const CHANGELOG = [
       "Нове вікно складу",
       "Для прокачки шахти потрібні матеріали",
       "Кукурудза, соняшник і корм 2х для свиней тепер у магазині",
+      "Будівництво можна пришвидшити за кристали",
+      "Будівлі можна переносити (інструмент «Перенести»)",
+      "Меню на зораній грядці: затоптати, посадити, інфо",
     ],
     removed: [
       "Торговець",
@@ -2309,4 +2347,152 @@ function applyBoost(kind) {
     if (kind === "animals") for (const a of cell.animalSlots || []) if (a && a.cycleStart != null && ANIMALS[a.type]) a.cycleStart -= growDuration(ANIMALS[a.type].produceMs || 0) / 2;
     if (kind === "jobs" && cell.building) for (const j of cell.building.jobs || []) if (j.readyAt > now) j.readyAt -= (j.readyAt - now) / 2;
   }
+}
+
+ART_DIMS.bld_forge_idle = [480, 345];
+
+/* ===== Перенесення будівель: підсвітка місця + скасування ===== */
+let movingFrom = null, movingTo = null;
+
+function moveClearPreview() {
+  document.querySelectorAll(".mv-tile").forEach(e => e.remove());
+}
+function movePaint(origin, size, ok) {
+  for (let dy = 0; dy < size.h; dy++) for (let dx = 0; dx < size.w; dx++) {
+    const c = cellElCache[origin.y + dy] && cellElCache[origin.y + dy][origin.x + dx];
+    const cellEl = c && c.cellEl;
+    if (!cellEl) continue;
+    const t = document.createElement("i");
+    t.className = "mv-tile " + (ok ? "ok" : "bad");
+    t.style.cssText = `left:${cellEl.offsetLeft}px;top:${cellEl.offsetTop}px;width:${cellEl.offsetWidth}px;height:${cellEl.offsetHeight}px`;
+    cellEl.parentNode.appendChild(t);
+  }
+}
+// тимчасово прибираємо будівлю зі старого місця, щоб перевірити нове
+function moveLift(from) {
+  const o = state.grid[from.y][from.x].building, def = BUILDINGS[o.buildingId], size = def.size || { w: 1, h: 1 };
+  const old = [];
+  for (let dy = 0; dy < size.h; dy++) for (let dx = 0; dx < size.w; dx++) {
+    const c = state.grid[from.y + dy][from.x + dx];
+    old.push({ dx, dy, c, building: c.building, animals: c.animalSlots });
+    c.building = null; c.animalSlots = [];
+  }
+  return { id: o.buildingId, def, size, old };
+}
+function movePut(lift, to) {
+  for (const o of lift.old) {
+    const c = to ? state.grid[to.y + o.dy][to.x + o.dx] : o.c;
+    if (to) { o.building.originX = to.x; o.building.originY = to.y; c.nature = null; }
+    c.building = o.building; c.animalSlots = o.animals || [];
+  }
+}
+function moveCheck(x, y) {
+  const lift = moveLift(movingFrom);
+  const to = buildOriginFromClick(x, y, lift.size);
+  const ok = canPlaceBuilding(state.grid, to.x, to.y, lift.id);
+  movePut(lift, null);
+  return { to, ok, size: lift.size, def: lift.def };
+}
+function moveBar(text, canConfirm) {
+  let el = document.getElementById("move-bar");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "move-bar";
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<div class="mv-text">${text}</div>` +
+    (canConfirm ? `<button type="button" data-a="ok">✅ Поставити</button>` : "") +
+    `<button type="button" data-a="cancel">✖ Скасувати</button>`;
+  el.onclick = (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.a === "ok") moveConfirm();
+    else moveCancel();
+  };
+}
+function moveReset() {
+  movingFrom = null; movingTo = null;
+  moveClearPreview();
+  bmenuSetSelected(null);
+}
+function moveCancel() {
+  moveReset();
+  selectedTool = "hoe";
+  renderToolbar();
+}
+function moveSync() {
+  const el = document.getElementById("move-bar");
+  if (selectedTool === "move") {
+    if (!el) moveBar("Тапни будівлю, яку перенести", false);
+  } else if (el) {
+    el.remove();
+    moveReset();
+  }
+}
+function moveTap(x, y) {
+  const cell = state.grid[y][x];
+  // перший тап (або тап по іншій будівлі) - обираємо, що переносити
+  if (cell.building && (!movingFrom || cell.building.originX !== movingFrom.x || cell.building.originY !== movingFrom.y)) {
+    moveReset();
+    movingFrom = { x: cell.building.originX, y: cell.building.originY };
+    bmenuSetSelected(movingFrom.x, movingFrom.y);
+    moveBar(`${BUILDINGS[cell.building.buildingId].name}: тапни нове місце`, false);
+    return;
+  }
+  if (!movingFrom) { showToast("Тапни по будівлі"); return; }
+  const r = moveCheck(x, y);
+  movingTo = r.ok ? r.to : null;
+  moveClearPreview();
+  movePaint(r.to, r.size, r.ok);
+  moveBar(r.ok ? "Місце вільне" : "Тут зайнято - обери інше", r.ok);
+}
+function moveConfirm() {
+  if (!movingFrom || !movingTo) return;
+  const lift = moveLift(movingFrom);
+  if (!canPlaceBuilding(state.grid, movingTo.x, movingTo.y, lift.id)) { movePut(lift, null); return; }
+  movePut(lift, movingTo);
+  moveReset();
+  forceRenderAllCells(Date.now()); saveState(); sfx("sfx_buy");
+  showToast(`Перенесено: ${lift.def.name}`);
+  moveBar("Тапни будівлю, яку перенести", false);
+}
+
+/* ===== Меню зораної грядки ===== */
+function closePlotMenu() {
+  const el = document.getElementById("plot-menu");
+  if (el) el.remove();
+}
+function openPlotMenu(x, y) {
+  closePlotMenu(); closeBuildingMenu();
+  const el = document.createElement("div");
+  el.id = "plot-menu";
+  el.innerHTML = `<button type="button" data-a="trample"><span>👣</span>Затоптати</button><button type="button" data-a="plant"><span>🌱</span>Посадити</button><button type="button" data-a="info"><span>ℹ️</span>Інфо</button>`;
+  el.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const cell = state.grid[y][x];
+    closePlotMenu();
+    if (cell.type !== "tilled" || cell.plant || cell.building) return;
+    if (btn.dataset.a === "trample") { cell.type = "grass"; forceRenderAllCells(Date.now()); saveState(); }
+    else if (btn.dataset.a === "plant") plantFromWheel(x, y);
+    else showToast("Зорана грядка. Посади насіння або затопчи, щоб повернути траву.");
+  });
+  document.body.appendChild(el);
+}
+// колесо насіння: тап по культурі - одразу садимо на вибрану грядку
+function plantFromWheel(x, y) {
+  openSeedWheel("seed");
+  const ov = document.getElementById("seedwheel-overlay");
+  const off = () => { ov.removeEventListener("pointerdown", move); ov.removeEventListener("pointermove", move); ov.removeEventListener("pointerup", up); };
+  const move = (e) => updateSeedWheelHover({ x: e.clientX, y: e.clientY });
+  const up = (e) => {
+    move(e);
+    const pick = seedWheelHoveredEl;
+    const valid = pick && pick.dataset.future !== "1" && !pick.classList.contains("locked");
+    finalizeSeedWheelSelection();
+    closeSeedWheel(); off();
+    if (valid) { handleCellAction(x, y); selectedTool = "hoe"; renderToolbar(); forceRenderAllCells(Date.now()); saveState(); }
+  };
+  ov.style.pointerEvents = "auto";
+  setTimeout(() => { ov.addEventListener("pointerdown", move); ov.addEventListener("pointermove", move); ov.addEventListener("pointerup", up); }, 60);
 }

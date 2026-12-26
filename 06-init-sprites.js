@@ -13,10 +13,14 @@
     root.setProperty('--generic-modal-frame', `url(${SPRITES['generic_modal_frame']})`);
   }
 
+/* ===== iPhone/iPad: мало памʼяті для вкладки - вмикаємо легкий режим ===== */
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (IS_IOS) document.documentElement.classList.add("ios");
+
 /* ===== Завантаження всіх картинок ще в меню ===== */
 (function () {
   const btn = document.getElementById('start-btn');
-  if (!btn || typeof SPRITES === 'undefined') return;
+  if (IS_IOS || !btn || typeof SPRITES === 'undefined') return; // на iOS не тримаємо всі картинки в памʼяті
   const list = [...new Set(Object.values(SPRITES))];
   const info = document.createElement('div');
   info.id = 'load-info';

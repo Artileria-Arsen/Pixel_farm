@@ -1070,11 +1070,28 @@
 
 /* ===== День і ніч ===== */
 #night-shade { position: absolute; inset: 0; pointer-events: none; z-index: 5; transition: background 1s linear; }
-#night-lights { position: absolute; left: 50%; top: 50%; transform-origin: center center; pointer-events: none; z-index: 6; }
-#night-lights i { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,190,80,0.5), rgba(255,170,60,0.18) 55%, transparent); }
 /* ===== Нова рамка складу ===== */
 #warehouse-box { background-image: url(wh_frame.png) !important; width: min(460px, 96vw, 62vh); max-width: none; aspect-ratio: 1001 / 1356; max-height: none; padding: 0; container-type: inline-size; }
 #warehouse-title { top: 3.4%; left: 18%; right: 18%; font-size: 4.6cqw; }
 #warehouse-capacity { top: 11.8%; left: 22%; right: 26%; font-size: 2.6cqw; }
 #warehouse-close { left: 88%; right: auto; top: 3%; width: 10.5%; height: 7.8%; border-radius: 8px; background: transparent; border: 0; color: transparent; }
 #warehouse-grid { position: absolute; left: 9%; right: 9%; top: 17%; bottom: 10%; align-content: start; }
+
+.bm-speed { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); white-space: nowrap; pointer-events: auto; padding: 10px 16px; border-radius: 10px; border: 2px solid #3d1f5c; background: #7b3fb0; color: #fff; font: bold 13px monospace; cursor: pointer; }
+
+.night-glow { position: absolute; left: -12%; right: -12%; bottom: -14%; height: 72%; border-radius: 50%; pointer-events: none; opacity: var(--night, 0); background: radial-gradient(closest-side, rgba(255,200,90,0.75), rgba(255,180,70,0.4) 65%, transparent); }
+/* ===== Меню грядки ===== */
+#plot-menu { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); z-index: 400; display: flex; gap: 8px; padding: 10px; border-radius: 14px; background: #3f2a18; border: 3px solid #b57a3c; box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
+#plot-menu button { min-width: 82px; padding: 10px 8px; border-radius: 10px; border: 2px solid #9c6a30; background: #fbe6b8; color: #3f2a10; font: bold 12px monospace; cursor: pointer; }
+#plot-menu button span { display: block; font-size: 22px; margin-bottom: 4px; }
+
+/* ===== Легкий режим для iOS: без величезного туману та зайвих шарів ===== */
+html.ios #fog-layer { display: none !important; }
+html.ios .chicken-anim { will-change: auto; }
+
+.mv-tile { position: absolute; z-index: 9999; pointer-events: none; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.mv-tile.ok { background: rgba(60,220,80,0.55); }
+.mv-tile.bad { background: rgba(235,50,40,0.6); }
+#move-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); z-index: 400; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: max-content; max-width: 92vw; padding: 10px; border-radius: 14px; background: #3f2a18; border: 3px solid #b57a3c; }
+#move-bar .mv-text { width: 100%; text-align: center; color: #ffe9bd; font: bold 12px monospace; }
+#move-bar button { padding: 11px 14px; border-radius: 10px; border: 2px solid #9c6a30; background: #fbe6b8; color: #3f2a10; font: bold 12px monospace; cursor: pointer; }

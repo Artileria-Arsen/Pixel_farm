@@ -868,6 +868,10 @@ function handleCellAction(x, y) {
   let cell = state.grid[y][x];
   let msg = null;
   if (editorActive) { editorTap(x, y); return; }
+  closePlotMenu();
+  if (selectedTool === "move") { moveTap(x, y); return; }
+  { const c0 = state.grid[y][x];
+    if ((!selectedTool || selectedTool === "hoe" || selectedTool === "harvest") && c0.type === "tilled" && !c0.plant && !c0.building) { openPlotMenu(x, y); return; } }
 
   // якщо клітинка - частина multi-cell будівлі, але не origin, перенаправляємо дію на origin
   if (cell.building && !cell.building.isOrigin) {
