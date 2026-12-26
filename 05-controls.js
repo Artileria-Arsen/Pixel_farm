@@ -356,3 +356,22 @@ document.getElementById("start-btn").addEventListener("click", startGame);
   if (slider) slider.addEventListener("input", apply);
   if (mute) mute.addEventListener("click", apply);
 })();
+
+/* ===== Чіт-код: 5 швидких тапів по номеру версії = +50 000 монет ===== */
+(function () {
+  let taps = [];
+  document.addEventListener("pointerdown", (e) => {
+    const tag = document.getElementById("shop-version-tag");
+    if (!tag || !state) return;
+    const r = tag.getBoundingClientRect(), pad = 8;
+    if (e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad) return;
+    const now = Date.now();
+    taps = taps.filter(t => now - t < 2500);
+    taps.push(now);
+    if (taps.length < 5) return;
+    taps = [];
+    state.coins += 50000; // не рахується в "зароблено за всю гру", щоб не закривати квести
+    updateTopBar(); renderToolbar(); saveState();
+    showToast("Чіт-код: +50 000 🪙");
+  }, true);
+})();

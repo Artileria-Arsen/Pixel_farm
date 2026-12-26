@@ -139,17 +139,17 @@ const CROPS = {
              bgSize:"112% 118%" },
   sunflower: { id:"sunflower", name:"Соняшник", growMs: 6*60*1000, sellPrice: 14, seedCost: 6, icon:"🌻", unlockLevel:10, xp:8, wholeTile:true,
              stages:["user_sunflower_stage0","user_sunflower_stage1","user_sunflower_stage2","user_sunflower_stage3"], itemSprite:"user_sunflower_item",
-             bgSize:"112% 118%", traderOnly:true, traderBundle:25, traderPrice:120 },
+             bgSize:"112% 118%", },
   corn: { id:"corn", name:"Кукурудза", growMs: 6*60*1000, sellPrice: 13, seedCost: 5, icon:"🌽", unlockLevel:9, xp:7, wholeTile:true,
              stages:["user_corn_stage0","user_corn_stage1","user_corn_stage2","user_corn_stage3"], itemSprite:"user_corn_item",
-             bgSize:"112% 118%", traderOnly:true, traderBundle:25, traderPrice:100 },
+             bgSize:"112% 118%", },
 };
 
 const FEEDS = {
   chicken_feed:    { id: "chicken_feed",    name: "Корм для курей",  cost: 8,  icon: "hunger_feed_chicken",    animalType: "chicken" },
   pig_feed:        { id: "pig_feed",        name: "Корм для свиней", cost: 15, icon: "hunger_feed_pig",        animalType: "pig" },
   chicken_feed_2x: { id: "chicken_feed_2x", name: "Корм 2х (кури)",  cost: 14, icon: "hunger_feed_chicken_2x", animalType: "chicken", speedBoost: true },
-  pig_feed_2x:     { id: "pig_feed_2x",     name: "Корм 2х (свиня)", icon: "hunger_feed_pig_2x",     animalType: "pig",     speedBoost: true, traderOnly: true, traderBundle: 5, traderPrice: 90 },
+  pig_feed_2x:     { id: "pig_feed_2x",     name: "Корм 2х (свиня)", cost: 18, icon: "hunger_feed_pig_2x",     animalType: "pig",     speedBoost: true },
 };
 
 const ANIMALS = {

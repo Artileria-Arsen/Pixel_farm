@@ -1067,6 +1067,10 @@ const CHANGELOG = [
       "Мед продається за монети: 150 за банку",
       "Нове вікно складу",
       "Для прокачки шахти потрібні матеріали",
+      "Кукурудза, соняшник і корм 2х для свиней тепер у магазині",
+    ],
+    removed: [
+      "Торговець",
     ],
   },
   { v: "0.6.11",
@@ -1643,7 +1647,7 @@ function renderShop() {
         locked, lockLevel: animal.unlockLevel, info: animalInfo(animal, homeBuilding),
       });
     });
-    [FEEDS.chicken_feed, FEEDS.pig_feed, FEEDS.chicken_feed_2x].forEach(feed => {
+    [FEEDS.chicken_feed, FEEDS.pig_feed, FEEDS.chicken_feed_2x, FEEDS.pig_feed_2x].forEach(feed => {
       row({
         spriteOrIcon: feed.icon, name: feed.name,
         detail: `У тебе: ${state.feed[feed.id] || 0} шт. · ${feed.cost} 🪙 за 1 шт.`,
@@ -1887,34 +1891,12 @@ function renderShop() {
     };
     cheatRow1.appendChild(addLevelsBtn);
 
-    const traderBtnCheat = document.createElement("button");
-    traderBtnCheat.className = "buy-btn";
-    traderBtnCheat.style.flex = "1";
-    traderBtnCheat.style.fontSize = "8px";
-    traderBtnCheat.style.padding = "7.2px 11.2px";
-    traderBtnCheat.textContent = "⛵ Викликати торговця";
-    traderBtnCheat.onclick = () => {
-      if (traderState === "away") toggleTraderEvent();
-      else showToast("Торговець вже тут");
-    };
-    cheatRow1.appendChild(traderBtnCheat);
     wrap.appendChild(cheatRow1);
 
     const cheatRow2 = document.createElement("div");
     cheatRow2.style.display = "flex";
     cheatRow2.style.gap = "10px";
 
-    const removeTraderBtn = document.createElement("button");
-    removeTraderBtn.className = "buy-btn";
-    removeTraderBtn.style.flex = "1";
-    removeTraderBtn.style.fontSize = "8px";
-    removeTraderBtn.style.padding = "7.2px 11.2px";
-    removeTraderBtn.textContent = "🚫 Прибрати торговця";
-    removeTraderBtn.onclick = () => {
-      if (traderState !== "away") toggleTraderEvent();
-      else showToast("Торговця й так немає");
-    };
-    cheatRow2.appendChild(removeTraderBtn);
     wrap.appendChild(cheatRow2);
 
     const cheatRow3 = document.createElement("div");
