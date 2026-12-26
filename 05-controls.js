@@ -309,3 +309,20 @@ document.getElementById("start-btn").addEventListener("click", startGame);
   }
   requestAnimationFrame(count);
 })();
+
+/* ===== Гучність музики головного меню слухається повзунка "Музика" ===== */
+(function () {
+  const music = document.getElementById("menu-music");
+  if (!music) return;
+  function apply() {
+    const muted = !!window.gameMusicMuted;
+    const v = window.gameMusicVolume == null ? 0.5 : window.gameMusicVolume;
+    music.volume = Math.max(0, Math.min(1, v));
+    music.muted = muted || v <= 0; // на iPhone гучність не змінюється, але вимкнення працює
+  }
+  apply();
+  const slider = document.getElementById("music-volume-slider");
+  const mute = document.getElementById("music-mute-btn");
+  if (slider) slider.addEventListener("input", apply);
+  if (mute) mute.addEventListener("click", apply);
+})();

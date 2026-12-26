@@ -910,7 +910,6 @@
 
 /* ===== Оптимізація руху ===== */
 .chicken-anim { will-change: transform; }
-.cam-moving #gridwrap, .cam-moving #worldborder { will-change: transform; }
 @media (pointer: coarse) { .grown-bounce, .cell .sparkle { animation: none; } }
 
 /* ===== Оптимізація (телефони та велике засаджене поле) ===== */
