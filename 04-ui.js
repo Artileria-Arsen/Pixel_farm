@@ -70,10 +70,9 @@ const SEEDWHEEL_DEADZONE = 46;
 const SEEDWHEEL_ICON_MAP = {
   wheat: "seedwheel_wheat", carrot: "seedwheel_carrot", potato: "seedwheel_potato",
   cabbage: "seedwheel_cabbage", pumpkin: "seedwheel_pumpkin", corn: "seedwheel_corn",
-  sunflower: "seedwheel_sunflower",
+  sunflower: "seedwheel_sunflower", cotton: "nx_cotton", watermelon: "seedwheel_watermelon",
 };
 const SEEDWHEEL_FUTURE_ITEMS = [
-  { id: "watermelon", name: "Кавун", icon: "seedwheel_watermelon" },
   { id: "apple", name: "Яблуко", icon: "seedwheel_apple" },
 ];
 
@@ -834,6 +833,7 @@ function feedInfo(feed) {
 // ======================= v0.6.0 =======================
 // ---------- Анімовані спрайти будівель (млин, пекарня, шахта) ----------
 const ART_DIMS = {"bld_mill_s1": [444, 325], "bld_mill_s2": [483, 389], "bld_mill_body": [480, 609], "bld_mill_rotor": [303, 303], "bld_bak_s1": [453, 339], "bld_bak_s2": [479, 410], "bld_bak_s3": [480, 452], "bld_bak_idle": [480, 391], "bld_bak_workbase": [480, 486], "bld_bak_fire": [3384, 127], "bld_bak_smoke": [1872, 205], "bld_bak_lantern": [528, 37], "bld_mine_l1": [480, 386], "bld_mine_l2": [480, 369], "bld_mine_l3": [486, 382]};
+Object.assign(ART_DIMS, {"nx_dairy0": [480, 590], "nx_cheese": [128, 128], "nx_thread": [128, 128], "nx_weave_l2": [480, 342], "nx_weave_l1": [480, 443], "nx_cotton": [128, 128], "nx_melon1": [480, 360], "nx_dairy1": [480, 530], "nx_cotton2": [480, 360], "nx_sack": [128, 128], "nx_dairy2": [480, 508], "nx_cloth": [128, 128], "nx_butter": [128, 128], "nx_twine": [128, 128], "nx_cotton0": [480, 360], "nx_cotton1": [480, 360], "nx_melon2": [480, 360], "nx_melon3": [480, 360], "nx_melon0": [480, 360], "nx_milk": [128, 128]});
 const MILL_HUB = { x: 219.8, y: 120.0, rotor: 303 };
 const BAKERY_FX = {
   smoke:   { x: 253, y: 0,   w: 78,  h: 205, key: "bld_bak_smoke" },
@@ -891,6 +891,10 @@ function buildArtBase(bdef, cell, stageSprite, now) {
     }
     const box = mk("bld_bak_idle");
     return { html: img("bld_bak_idle") + bubble, box };
+  }
+  if (bdef.art.kind === "levels") {
+    const key = bdef.art.prefix + Math.min(bdef.levels.length, b.level || 1);
+    return { html: img(key) + bubble, box: mk(key) };
   }
   if (bdef.art.kind === "mine") {
     const key = "bld_mine_l" + Math.min(3, Math.max(1, b.level || 1));
@@ -2519,3 +2523,6 @@ function plantFromWheel(x, y) {
   ov.style.pointerEvents = "auto";
   setTimeout(() => { ov.addEventListener("pointerdown", move); ov.addEventListener("pointermove", move); ov.addEventListener("pointerup", up); }, 60);
 }
+
+BUILDING_DESC.dairy = "Робить молоко з пшениці, а з молока сир і масло.";
+BUILDING_DESC.weaver = "Переробляє бавовну на нитки, тканину, мотузку й мішки. 2-й рівень дає 3 слоти.";
