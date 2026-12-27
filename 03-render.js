@@ -407,8 +407,8 @@ function forceRenderAllCells(now) {
 
 const CHICKEN_WALK_FRAMES = ["chicken_walk_0","chicken_walk_1","chicken_walk_2","chicken_walk_3","chicken_walk_4","chicken_walk_5","chicken_walk_6","chicken_walk_7"];
 const PIG_BABY_WALK_FRAMES   = ["pig_baby_walk_0","pig_baby_walk_1","pig_baby_walk_2","pig_baby_walk_3","pig_baby_walk_4","pig_baby_walk_5","pig_baby_walk_6"];
-const PIG_MEDIUM_WALK_FRAMES = ["pig_medium_walk_0","pig_medium_walk_1","pig_medium_walk_2","pig_medium_walk_3","pig_medium_walk_4","pig_medium_walk_5","pig_medium_walk_6"];
-const PIG_WALK_FRAMES = ["pig_walk_0","pig_walk_1","pig_walk_2","pig_walk_3","pig_walk_4","pig_walk_5","pig_walk_6","pig_walk_7"];
+const PIG_MEDIUM_WALK_FRAMES = Array.from({ length: 8 }, (_, i) => "pig_medium_walk_" + i);
+const PIG_WALK_FRAMES = Array.from({ length: 14 }, (_, i) => "pig_walk_" + i);
 // тривалість стадій росту свині: поросятко -> підліток -> доросла (в мс, з урахуванням прискорення гри окремо не рахуємо - росте в реальному часі)
 const PIG_GROWTH_STAGES = [
   { frames: PIG_BABY_WALK_FRAMES,   durationMs: 15*60*1000, sizeFactor: 0.62 },
@@ -417,7 +417,7 @@ const PIG_GROWTH_STAGES = [
 ];
 const ANIMAL_WALK_CONFIG = {
   chicken: { frames: CHICKEN_WALK_FRAMES, yardOffsetX: -1,  yardOffsetY: 100 },
-  pig:     { frames: PIG_WALK_FRAMES,     yardOffsetX: -4,  yardOffsetY: 98, radiusXFactor: 0.12, radiusYFactor: 0.09, cycleMs: 4267, growth: PIG_GROWTH_STAGES },
+  pig:     { frames: PIG_WALK_FRAMES,     yardOffsetX: -4,  yardOffsetY: 98, radiusXFactor: 0.12, radiusYFactor: 0.09, cycleMs: 4267, frameMs: 120, facesRight: true, growth: PIG_GROWTH_STAGES },
 };
 
 // повертає {frames, sizeFactor} відповідно до віку тварини (якщо в неї є стадії росту),
@@ -595,7 +595,8 @@ function renderWalkingChicken(layer, key, originX, originY, size, animalSlot, sl
   updateAnimalHunger(animalSlot, now);
   const stage = getAnimalStage(walkCfg, animalSlot, now);
   const frames = stage.frames;
-  const frameIdx = Math.floor(now / 160) % frames.length;
+  const resting = now < moveSt.idleUntil || Math.hypot(moveSt.tx - moveSt.x, moveSt.ty - moveSt.y) <= 0.6;
+  const frameIdx = resting ? 0 : Math.floor(now / (walkCfg.frameMs || 160)) % frames.length;
   const frameName = frames[frameIdx];
   const sprite = SPRITES[frameName];
 
@@ -622,7 +623,7 @@ function renderWalkingChicken(layer, key, originX, originY, size, animalSlot, sl
   }
   const px = totalW / 2 + screenX + yardCenterOffsetX + wx + slotCenterOffsetX - size_px / 2;
   const py = screenY + yardCenterOffsetY + wy - size_px / 2;
-  const tf = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) scaleX(${facingRight ? 1 : -1})`;
+  const tf = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) scaleX(${facingRight !== !!walkCfg.facesRight ? 1 : -1})`;
   if (el._tf !== tf) { el._tf = tf; el.style.transform = tf; }
   // всі кадри ходьби вже вставлені в елемент - перемикаємо лише видимість, тому тварина не блимає
   const setKey = frames[0] + ":" + frames.length;

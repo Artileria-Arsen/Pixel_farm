@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Тиха Долина</title>
-<link rel="stylesheet" href="style.css?v=0.7.0-8">
+<link rel="stylesheet" href="style.css?v=0.7.0-9">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3f2812">
 <meta name="mobile-web-app-capable" content="yes">
@@ -66,7 +66,7 @@
               <span id="sfx-volume-value" style="font-size: 0.68em; min-width:34px; text-align:right;">50%</span>
             </div>
           </div>
-          <div class="settings-tab"><span class="ticon2">🖼️</span><span class="mtext" data-key="graphics">Графіка</span><span class="soon mtext" data-key="soon">незабаром</span></div>
+          <div class="settings-tab"><span class="ticon2">🖼️</span><span class="mtext" data-key="graphics">Графіка</span><span style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px"><button type="button" class="fps-btn" data-fps="30">30 FPS</button><button type="button" class="fps-btn" data-fps="60">60 FPS</button></span></div>
           <div class="settings-tab"><span class="ticon2">🕹️</span><span class="mtext" data-key="controls">Керування</span><span class="soon mtext" data-key="soon">незабаром</span></div>
         </div>
       </div>
@@ -88,7 +88,7 @@
 
 </div>
 
-<script src="js/01-menu.js?v=0.7.0-8"></script>
+<script src="js/01-menu.js?v=0.7.0-9"></script>
 
 <div id="app" style="display:none;">
   <div id="topbar">
@@ -269,11 +269,11 @@
 
 </div>
 
-<script src="02-data.js?v=0.7.0-8"></script>
-<script src="03-render.js?v=0.7.0-8"></script>
-<script src="04-ui.js?v=0.7.0-8"></script>
-<script src="05-controls.js?v=0.7.0-8"></script>
-<script src="06-init-sprites.js?v=0.7.0-8"></script>
+<script src="02-data.js?v=0.7.0-9"></script>
+<script src="03-render.js?v=0.7.0-9"></script>
+<script src="04-ui.js?v=0.7.0-9"></script>
+<script src="05-controls.js?v=0.7.0-9"></script>
+<script src="06-init-sprites.js?v=0.7.0-9"></script>
 <script>
 // установлення як застосунок + автооновлення (працює лише коли гра відкрита по http/https, наприклад з GitHub Pages)
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {

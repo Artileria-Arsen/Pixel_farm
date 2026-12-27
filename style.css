@@ -1099,3 +1099,7 @@ html.ios .chicken-anim { will-change: auto; }
 .ui-ic { vertical-align: middle; object-fit: contain; image-rendering: pixelated; }
 .bm-move { position: absolute; right: 4px; bottom: calc(100% + 8px); white-space: nowrap; pointer-events: auto; padding: 8px 12px; border-radius: 10px; border: 2px solid #9c6a30; background: #fbe6b8; color: #3f2a10; font: bold 12px monospace; cursor: pointer; }
 .bm-speed { bottom: calc(100% + 56px); }
+
+.fps-btn { font: inherit; padding: 6px 10px; border-radius: 8px; border: 2px solid #c9922f; background: transparent; color: inherit; cursor: pointer; }
+.fps-btn.on { background: #c9922f; color: #2b1a08; }
+html.low-fps #fog-layer { animation: none; }

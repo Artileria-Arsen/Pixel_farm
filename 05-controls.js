@@ -33,7 +33,7 @@ function setupMouseControls() {
     if (cameraFrozen) return;
     e.preventDefault();
     let newScale = view.scale - e.deltaY * 0.0012;
-    newScale = Math.max(0.1, Math.min(2, newScale));
+    newScale = Math.max(minZoom(), Math.min(2, newScale));
     view.scale = newScale;
     clampView();
     updateTransform();
@@ -92,7 +92,7 @@ function setupTouchControls() {
       touchMoved = true;
       const newDist = touchDist(e.touches);
       const ratio = newDist / startDist;
-      view.scale = Math.max(0.1, Math.min(2, startScale * ratio));
+      view.scale = Math.max(minZoom(), Math.min(2, startScale * ratio));
       clampView();
       updateTransform();
     }
@@ -220,7 +220,21 @@ function checkBuildingCompletion(now) {
   if (anyDone) { forceRenderAllCells(now); updateTopBar(); renderWarehouse(); saveState(); }
 }
 
-function tick() {
+let targetFps = 60, nextFrameAt = 0;
+try { if (localStorage.getItem("td_fps") === "30") targetFps = 30; } catch (e) {}
+function setFps(fps) {
+  targetFps = fps;
+  try { localStorage.setItem("td_fps", fps); } catch (e) {}
+  document.documentElement.classList.toggle("low-fps", fps === 30);
+  document.querySelectorAll(".fps-btn").forEach(b => b.classList.toggle("on", +b.dataset.fps === fps));
+}
+document.querySelectorAll(".fps-btn").forEach(b => b.addEventListener("click", () => setFps(+b.dataset.fps)));
+setFps(targetFps);
+window.addEventListener("resize", () => { if (state) { clampView(); updateTransform(); } });
+
+function tick(ts = 0) {
+  if (ts < nextFrameAt - 3) { requestAnimationFrame(tick); return; }
+  nextFrameAt = Math.max(nextFrameAt + 1000 / targetFps, ts);
   try {
     const now = Date.now();
     renderAllCells(now);
@@ -256,6 +270,12 @@ function startGame() {
     view.scale = Math.max(0.5, window.innerWidth / 700);
   }
   renderGridStructure();
+  // за краєм карти при сильному віддаленні - теж ліс, а не порожнеча
+  const vp = document.getElementById("viewport");
+  vp.style.backgroundImage = SPRITES["forest_tile"] ? `url(${SPRITES["forest_tile"]})` : "none";
+  vp.style.backgroundSize = `${Math.max(32, 420 * minZoom())}px`;
+  clampView();
+  updateTransform();
   renderToolbar();
   updateTopBar();
   setupMouseControls();
