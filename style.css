@@ -1095,3 +1095,7 @@ html.ios .chicken-anim { will-change: auto; }
 #move-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); z-index: 400; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: max-content; max-width: 92vw; padding: 10px; border-radius: 14px; background: #3f2a18; border: 3px solid #b57a3c; }
 #move-bar .mv-text { width: 100%; text-align: center; color: #ffe9bd; font: bold 12px monospace; }
 #move-bar button { padding: 11px 14px; border-radius: 10px; border: 2px solid #9c6a30; background: #fbe6b8; color: #3f2a10; font: bold 12px monospace; cursor: pointer; }
+
+.ui-ic { vertical-align: middle; object-fit: contain; image-rendering: pixelated; }
+.bm-move { position: absolute; right: 4px; bottom: calc(100% + 8px); white-space: nowrap; pointer-events: auto; padding: 8px 12px; border-radius: 10px; border: 2px solid #9c6a30; background: #fbe6b8; color: #3f2a10; font: bold 12px monospace; cursor: pointer; }
+.bm-speed { bottom: calc(100% + 56px); }

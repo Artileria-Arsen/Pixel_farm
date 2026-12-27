@@ -278,7 +278,6 @@ function renderToolbar() {
   addBtn({ id: "hoe", iconHtml: spriteImg("icon_till"), label: "Зорати" }, toolScrollGroup);
   addBtn({ id: "harvest", iconHtml: spriteImg("icon_collect"), label: "Зібрати" }, toolScrollGroup);
   addBtn({ id: "collect", iconHtml: `<img src="${SPRITES['icon_hand_collect'] || ''}" style="object-fit:contain;image-rendering:pixelated;vertical-align:middle;">`, label: "Тварини" }, toolScrollGroup);
-  addBtn({ id: "move", iconHtml: `<img src="${SPRITES.ui_tools}" alt="" style="width:100%;height:100%;object-fit:contain">`, label: "Перенести" }, toolScrollGroup);
   addModalBtn({ iconHtml: spriteImg("icon_quests"), label: "Завдання", tab: "quests" }, toolScrollGroup);
   addModalBtn({ iconHtml: spriteImg("icon_stats"), label: "Статистика", tab: "stats" }, toolScrollGroup);
   addModalBtn({ iconHtml: spriteImg("icon_settings_menu"), label: "Налашт.", tab: "settings" }, toolScrollGroup);
@@ -516,7 +515,19 @@ function bmenuRefresh(force) {
     if (force || seg.dataset.h !== html) { seg.innerHTML = html; seg.dataset.h = html; bmenuFit(seg); }
   }
   bmenuSpeedBtn(el, cell, st);
+  bmenuMoveBtn(el);
   bmenuPosition();
+}
+
+function bmenuMoveBtn(el) {
+  if (el.querySelector(".bm-move")) return;
+  const btn = document.createElement("button");
+  btn.className = "bm-move";
+  btn.type = "button";
+  btn.innerHTML = `${uiIc("ui_tools")} Перенести`;
+  ["pointerdown", "pointerup", "touchstart"].forEach(t => btn.addEventListener(t, e => e.stopPropagation()));
+  btn.onclick = (e) => { e.stopPropagation(); if (bmenuState) startMove(bmenuState.x, bmenuState.y); };
+  el.appendChild(btn);
 }
 
 // Пришвидшення будівництва за кристали: 2 за кожну хвилину, мінімум 5
@@ -536,13 +547,13 @@ function bmenuSpeedBtn(el, cell, st) {
     e.stopPropagation();
     const price = cost();
     if ((state.crystals || 0) < price) { showToast(`Не вистачає кристалів: треба ${price} 💎`); return; }
-    if (!(btn._until > Date.now())) { btn._until = Date.now() + 3000; btn.textContent = `Точно? −${price} 💎`; return; }
+    if (!(btn._until > Date.now())) { btn._until = Date.now() + 3000; btn.innerHTML = `Точно? −${price} ${uiIc("ui_gem")}`; return; }
     state.crystals -= price;
     b.readyAt = Date.now();
     showToast(`Будівництво пришвидшено: −${price} 💎`);
     updateTopBar(); saveState(); closeBuildingMenu();
   };
-  if (!(btn._until > Date.now())) btn.textContent = `⚡ Добудувати за ${cost()} 💎`;
+  if (!(btn._until > Date.now())) { const h = `${uiIc("ui_bolt")} Добудувати за ${cost()} ${uiIc("ui_gem")}`; if (btn._h !== h || !btn.firstChild) { btn._h = h; btn.innerHTML = h; } }
 }
 
 function bmenuSafeRect() {
@@ -695,6 +706,7 @@ function closeShopInfo() {
 }
 // емодзі в інфо-вікні (!) -> піксельні іконки
 const INFO_ICONS = {
+  "🌾":"ui_wheat", "🥕":"carrot_item", "🧺":"ui_bag", "🥔":"potato_item", "🥬":"cabbage_item", "🎃":"pumpkin_item", "🐔":"ui_paw", "🪙":"ui_coins", "🏆":"ui_trophy",
   "🔓":"u_lock", "💰":"ui_coins", "⏱️":"ui_clock", "📦":"ui_crate", "🌱":"ui_sprout", "📈":"ui_chartup", "⭐":"ui_star",
   "🏠":"ui_house", "🍽️":"ui_bread", "🥚":"u_egg", "⚡":"ui_bolt", "🐷":"ui_paw", "🥩":"u_meat", "🍄":"produce_truffle",
   "🌼":"ui_clover", "🍯":"honey_jar", "💎":"ui_gem", "🐾":"ui_paw", "🔨":"ui_hammer", "🔢":"ui_tower", "⚙️":"ui_gear",
@@ -1459,6 +1471,7 @@ function prodBodyClick(e) {
   else if (act === "collect-one") prodCollect(x, y, parseInt(el.dataset.i, 10));
   else if (act === "collect-all") prodCollect(x, y);
   else if (act === "info") prodShowInfo();
+  else if (act === "move") { closeShop(); startMove(x, y); }
   else if (act === "upgrade") prodUpgrade(x, y);
   else if (act === "del") {
     const now = Date.now();
@@ -1480,7 +1493,7 @@ function prodRenderInto(body, titleEl) {
   const bdef = BUILDINGS[b.buildingId];
   const now = Date.now();
   const jobs = prodJobs(b), slots = prodSlots(b);
-  titleEl.textContent = `${bdef.icon} ${bdef.name}${bdef.levels ? " · рівень " + prodLevel(b) : ""}`;
+  titleEl.innerHTML = `${uiIc("ui_house", 24)} ${bdef.name}${bdef.levels ? " · рівень " + prodLevel(b) : ""}`;
   body.onclick = prodBodyClick;
   const add = (html) => { const d = document.createElement("div"); d.innerHTML = html.trim(); body.appendChild(d.firstElementChild); };
 
@@ -1491,7 +1504,7 @@ function prodRenderInto(body, titleEl) {
       const okLvl = getLevel() >= nxt.reqLevel, okCoin = state.coins >= nxt.cost;
       add(`<div class="shop-row skin-wood sr2 pr-up">
         <div class="sr-top" style="padding-left:0"><div class="sicon">${shopIconHtml(bdef.sprite)}</div>
-          <div class="sinfo"><div class="sname">⬆ Рівень ${lv + 1}</div><div class="sdetail">Більше слотів${lv + 1 >= 2 ? ", нові ресурси" : ""}. Потрібен рівень гравця ${nxt.reqLevel}.</div></div></div>
+          <div class="sinfo"><div class="sname">${uiIc("ui_up")} Рівень ${lv + 1}</div><div class="sdetail">Більше слотів${lv + 1 >= 2 ? ", нові ресурси" : ""}. Потрібен рівень гравця ${nxt.reqLevel}.</div></div></div>
         <div class="sr-actions"><button class="buy-btn buy-wide" type="button" data-act="upgrade" ${okLvl && okCoin ? "" : "disabled"}>${okLvl ? "Прокачати" : "🔒 Рівень " + nxt.reqLevel} · ${nxt.cost}<img class="coin-ic" src="${SPRITES['shopui_coin']}"></button></div>
       </div>`);
     } else {
@@ -1537,7 +1550,8 @@ function prodRenderInto(body, titleEl) {
   const refund = bmenuRefund(state.grid[prodState.y][prodState.x]);
   const confirming = prodState.delUntil > now;
   add(`<div class="pr-foot">
-    <button class="buy5-btn" type="button" data-act="info">❗ Про будівлю</button>
+    <button class="buy5-btn" type="button" data-act="info">${uiIc("u_scroll")} Про будівлю</button>
+    <button class="buy5-btn" type="button" data-act="move">${uiIc("ui_tools")} Перенести</button>
     <button class="buy5-btn pr-del${confirming ? " sure" : ""}" type="button" data-act="del">${confirming ? `Точно? +${refund}🪙` : "🗑 Знести"}</button>
   </div>`);
   prodState.sig = prodSig(b, now);
@@ -1560,23 +1574,23 @@ function prodLiveTick() {
 
 function renderShop() {
   const level = getLevel();
-  const utilityTitles = { stats: "📊 Статистика", settings: "⚙️ Налаштування", quests: "📜 Завдання", production: "🏭 Виробництво" };
+  const utilityTitles = { stats: `${uiIc("ui_chartup", 22)} Статистика`, settings: `${uiIc("ui_gear", 22)} Налаштування`, quests: `${uiIc("u_scroll", 22)} Завдання`, production: `${uiIc("ui_tools", 22)} Виробництво` };
   const titleEl = document.getElementById("shop-title");
   const tabsEl = document.getElementById("shop-tabs");
   const isUtility = utilityTitles.hasOwnProperty(shopTab);
   tabsEl.style.display = isUtility ? "none" : "";
-  titleEl.textContent = isUtility ? utilityTitles[shopTab] : "🛒 Магазин";
+  titleEl.innerHTML = isUtility ? utilityTitles[shopTab] : `${uiIc("ui_bag", 24)} Магазин`;
   document.getElementById("shop-header").classList.toggle("skin-wood", !isUtility);
   document.getElementById("shop-modal").classList.toggle("utility-modal", isUtility);
   document.getElementById("shop-modal").classList.toggle("prod-modal", shopTab === "production");
   tabsEl.innerHTML = "";
-  const tabList = [["seeds","🌱 Насіння"], ["animals","🐔 Тварини"], ["build","🏠 Будівлі"]];
+  const tabList = [["seeds",`${uiIc("ui_sprout", 18)} Насіння`], ["animals",`${uiIc("ui_paw", 18)} Тварини`], ["build",`${uiIc("ui_house", 18)} Будівлі`]];
   tabList.forEach(([id,label]) => {
     const b = document.createElement("button");
     const active = shopTab === id;
     const isSell = id === "sell";
     b.className = "shop-tab skin-wood" + (active ? " active" : "") + (isSell ? " shop-tab-sell" : "");
-    b.textContent = label;
+    b.innerHTML = label;
     b.onclick = () => setShopTab(id);
     tabsEl.appendChild(b);
   });
@@ -1968,7 +1982,7 @@ function renderShop() {
       const item = document.createElement("div");
       item.className = "quest-row" + (claimed ? " quest-done" : "");
       item.innerHTML = `
-        <div class="qicon">${SPRITES[def.icon] ? `<img src="${SPRITES[def.icon]}" width="30" height="30" style="object-fit:contain" alt="">` : def.icon}</div>
+        <div class="qicon">${SPRITES[def.icon] || SPRITES[INFO_ICONS[def.icon]] ? `<img src="${SPRITES[def.icon] || SPRITES[INFO_ICONS[def.icon]]}" width="30" height="30" style="object-fit:contain" alt="">` : def.icon}</div>
         <div class="qinfo">
           ${def.diff != null ? `<div class="qdiff qdiff-${def.diff}">${["Легке", "Середнє", "Важке", "Дуже важке"][def.diff]}</div>` : ""}
           <div class="qtitle">${def.title}</div>
@@ -2401,7 +2415,7 @@ function moveBar(text, canConfirm) {
     document.body.appendChild(el);
   }
   el.innerHTML = `<div class="mv-text">${text}</div>` +
-    (canConfirm ? `<button type="button" data-a="ok">✅ Поставити</button>` : "") +
+    (canConfirm ? `<button type="button" data-a="ok">${uiIc("ui_plus")} Поставити</button>` : "") +
     `<button type="button" data-a="cancel">✖ Скасувати</button>`;
   el.onclick = (e) => {
     const btn = e.target.closest("button");
@@ -2414,6 +2428,15 @@ function moveReset() {
   movingFrom = null; movingTo = null;
   moveClearPreview();
   bmenuSetSelected(null);
+}
+function uiIc(key, size) {
+  return `<img class="ui-ic" src="${SPRITES[key]}" width="${size || 20}" height="${size || 20}" alt="">`;
+}
+function startMove(x, y) {
+  closeBuildingMenu();
+  selectedTool = "move";
+  renderToolbar();
+  moveTap(x, y);
 }
 function moveCancel() {
   moveReset();
@@ -2454,7 +2477,7 @@ function moveConfirm() {
   moveReset();
   forceRenderAllCells(Date.now()); saveState(); sfx("sfx_buy");
   showToast(`Перенесено: ${lift.def.name}`);
-  moveBar("Тапни будівлю, яку перенести", false);
+  moveCancel();
 }
 
 /* ===== Меню зораної грядки ===== */
@@ -2466,7 +2489,7 @@ function openPlotMenu(x, y) {
   closePlotMenu(); closeBuildingMenu();
   const el = document.createElement("div");
   el.id = "plot-menu";
-  el.innerHTML = `<button type="button" data-a="trample"><span>👣</span>Затоптати</button><button type="button" data-a="plant"><span>🌱</span>Посадити</button><button type="button" data-a="info"><span>ℹ️</span>Інфо</button>`;
+  el.innerHTML = `<button type="button" data-a="trample"><span>${uiIc("ui_paw", 30)}</span>Затоптати</button><button type="button" data-a="plant"><span>${uiIc("ui_sprout", 30)}</span>Посадити</button><button type="button" data-a="info"><span>${uiIc("u_scroll", 30)}</span>Інфо</button>`;
   el.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
     if (!btn) return;
