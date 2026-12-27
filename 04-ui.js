@@ -73,7 +73,6 @@ const SEEDWHEEL_ICON_MAP = {
   sunflower: "seedwheel_sunflower", cotton: "nx_cotton", watermelon: "seedwheel_watermelon",
 };
 const SEEDWHEEL_FUTURE_ITEMS = [
-  { id: "apple", name: "Яблуко", icon: "seedwheel_apple" },
 ];
 
 function openSeedWheel(mode) {
@@ -834,6 +833,7 @@ function feedInfo(feed) {
 // ---------- Анімовані спрайти будівель (млин, пекарня, шахта) ----------
 const ART_DIMS = {"bld_mill_s1": [444, 325], "bld_mill_s2": [483, 389], "bld_mill_body": [480, 609], "bld_mill_rotor": [303, 303], "bld_bak_s1": [453, 339], "bld_bak_s2": [479, 410], "bld_bak_s3": [480, 452], "bld_bak_idle": [480, 391], "bld_bak_workbase": [480, 486], "bld_bak_fire": [3384, 127], "bld_bak_smoke": [1872, 205], "bld_bak_lantern": [528, 37], "bld_mine_l1": [480, 386], "bld_mine_l2": [480, 369], "bld_mine_l3": [486, 382]};
 Object.assign(ART_DIMS, {"nx_dairy0": [480, 590], "nx_cheese": [128, 128], "nx_thread": [128, 128], "nx_weave_l2": [480, 342], "nx_weave_l1": [480, 443], "nx_cotton": [128, 128], "nx_melon1": [480, 360], "nx_dairy1": [480, 530], "nx_cotton2": [480, 360], "nx_sack": [128, 128], "nx_dairy2": [480, 508], "nx_cloth": [128, 128], "nx_butter": [128, 128], "nx_twine": [128, 128], "nx_cotton0": [480, 360], "nx_cotton1": [480, 360], "nx_melon2": [480, 360], "nx_melon3": [480, 360], "nx_melon0": [480, 360], "nx_milk": [128, 128]});
+for (const k of ["nx_dairy0", "nx_dairy1"]) ART_DIMS[k] = ART_DIMS[k].map(v => v * 0.9);
 const MILL_HUB = { x: 219.8, y: 120.0, rotor: 303 };
 const BAKERY_FX = {
   smoke:   { x: 253, y: 0,   w: 78,  h: 205, key: "bld_bak_smoke" },
@@ -1107,8 +1107,12 @@ function editorRender() {
 }
 
 // ---------- Що нового ----------
-const APP_VERSION = "0.7.0";
+const APP_VERSION = "0.7.1";
 const CHANGELOG = [
+  { v: "0.7.1",
+    added: ["Бавовна та кавун", "Молочарня й ткацька майстерня", "Режим 30/60 FPS"],
+    changed: ["Нові анімації свиней", "Обмежена камера й оптимізація"],
+  },
   { v: "0.7.0",
     added: [
       "Лісопилка, кузня та обсерваторія-лабораторія",

@@ -118,15 +118,13 @@ function pickVariant(list, x, y) {
 
 const GRID_SIZE = 36;
 const OLD_GRID_SIZE = 12;
-const GAME_VERSION = "v0.7.0";
+const GAME_VERSION = "v0.7.1";
 const TILE_W = 144;   // ширина ромба тайлу на екрані
 const TILE_H = 112;   // висота ромба тайлу (пропорція ~0.775, як у нових тайлах)
 const DAY_LENGTH_MIN = 6;
 const STORAGE_KEY = "quietvalley_pc_save_v1";
 
 const CROPS = {
-  cotton: { id:"cotton", name:"Бавовна", growMs:6*60*1000, sellPrice:13, seedCost:6, icon:"🌱", unlockLevel:14, xp:9, wholeTile:true, stages:["nx_cotton0", "nx_cotton1", "nx_cotton2"], itemSprite:"nx_cotton", bgSize:"112% 118%" },
-  watermelon: { id:"watermelon", name:"Кавун", growMs:9*60*1000, sellPrice:24, seedCost:10, icon:"🌱", unlockLevel:16, xp:13, wholeTile:true, stages:["nx_melon0", "nx_melon1", "nx_melon2", "nx_melon3"], itemSprite:"seedwheel_watermelon", bgSize:"112% 118%" },
   wheat:   { id:"wheat",   name:"Пшениця", growMs: 3*60*1000, sellPrice: 6,  seedCost: 2, icon:"🌾", unlockLevel:1, xp:4, wholeTile:true,
              stages:["user_wheat_stage3","user_wheat_stage0","user_wheat_stage1","user_wheat_stage2"], itemSprite:"wheat_item",
              bgSize:"112% 118%" },
@@ -148,6 +146,8 @@ const CROPS = {
   corn: { id:"corn", name:"Кукурудза", growMs: 6*60*1000, sellPrice: 13, seedCost: 5, icon:"🌽", unlockLevel:9, xp:7, wholeTile:true,
              stages:["user_corn_stage0","user_corn_stage1","user_corn_stage2","user_corn_stage3"], itemSprite:"user_corn_item",
              bgSize:"112% 118%", },
+  watermelon: { id:"watermelon", name:"Кавун", growMs:9*60*1000, sellPrice:24, seedCost:10, icon:"🌱", unlockLevel:16, xp:13, wholeTile:true, stages:["nx_melon0", "nx_melon1", "nx_melon2", "nx_melon3"], itemSprite:"seedwheel_watermelon", bgSize:"112% 118%" },
+  cotton: { id:"cotton", name:"Бавовна", growMs:6*60*1000, sellPrice:13, seedCost:6, icon:"🌱", unlockLevel:14, xp:9, wholeTile:true, stages:["nx_cotton0", "nx_cotton1", "nx_cotton2"], itemSprite:"nx_cotton", bgSize:"112% 118%" },
 };
 
 const FEEDS = {
@@ -230,13 +230,6 @@ const RECIPES = {
 };
 
 const BUILDINGS = {
-  dairy: { id:"dairy", name:"Молочарня", icon:"🧀", cost:7000, unlockLevel:13, xp:120,
-    sprite:"nx_dairy2", art:{ kind:"works", w:280, work:"nx_dairy2" }, constructingStages:["nx_dairy0","nx_dairy1"],
-    size:{w:2,h:2}, maxCount:2, buildMs:8*60*1000, production:{ slots:2, recipes:["milk","cheese","butter"] } },
-  weaver: { id:"weaver", name:"Ткацька майстерня", icon:"🧵", cost:9000, unlockLevel:15, xp:140,
-    sprite:"nx_weave_l1", art:{ kind:"levels", prefix:"nx_weave_l", w:300 }, constructingSprite:"nx_weave_l1",
-    levels:[ {}, { cost:15000, reqLevel:22, materials:{ plank:15, nails:10 } } ],
-    size:{w:2,h:2}, maxCount:2, buildMs:10*60*1000, production:{ slots:1, slotsByLevel:[1,3], recipes:["thread","cloth","twine","sack"] } },
   coop: { id:"coop", name:"Курник",        cost:40,  icon:"🏚️", unlockLevel:1, xp:8,  slots:4, animalType:"chicken", sprite:"coop_2x2_user", size:{w:2,h:2}, maxCount:4, buildMs:3*60*1000, constructingSprite:"coop_2x2_user" },
   sty:  { id:"sty",  name:"Свинарник",     cost:70,  icon:"🐖", unlockLevel:7, xp:10, slots:4, animalType:"pig",     sprite:"sty_2x2_user",  size:{w:2,h:2}, spriteOffsetX:6, spriteOffsetY:-10, maxCount:6, buildMs:6*60*1000, constructingSprite:"sty_2x2_user" },
   barn: {
@@ -304,6 +297,13 @@ const BUILDINGS = {
     size:{w:2,h:2}, maxCount:2, buildMs:15*60*1000,
     production:{ slots:1, slotsByLevel:[1,2,3], recipes:["stone","coal","ore","gem"] },
   },
+  dairy: { id:"dairy", name:"Молочарня", icon:"🧀", cost:7000, unlockLevel:13, xp:120,
+    sprite:"nx_dairy2", art:{ kind:"works", w:156, work:"nx_dairy2" }, constructingStages:["nx_dairy0","nx_dairy1"],
+    size:{w:2,h:2}, maxCount:2, buildMs:8*60*1000, production:{ slots:2, recipes:["milk","cheese","butter"] } },
+  weaver: { id:"weaver", name:"Ткацька майстерня", icon:"🧵", cost:9000, unlockLevel:15, xp:140,
+    sprite:"nx_weave_l1", art:{ kind:"levels", prefix:"nx_weave_l", w:176 }, constructingSprite:"nx_weave_l1",
+    levels:[ {}, { cost:15000, reqLevel:22, materials:{ plank:15, nails:10 } } ],
+    size:{w:2,h:2}, maxCount:2, buildMs:10*60*1000, production:{ slots:1, slotsByLevel:[1,3], recipes:["thread","cloth","twine","sack"] } },
 };
 const WAREHOUSE_BASE_CAPACITY = 500;
 
