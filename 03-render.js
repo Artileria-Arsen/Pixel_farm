@@ -101,7 +101,32 @@ function renderGridStructure() {
 }
 
 let movingTimer = null;
+// Малюємо лише клітинки в кадрі + запас (знизу більший, бо будівлі ростуть угору)
+let cullDirty = true;
+function cullCells(now) {
+  const vp = document.getElementById("viewport");
+  if (!cellElCache.length || !vp.clientWidth) return;
+  cullDirty = false;
+  const s = view.scale, totalW = GRID_SIZE * TILE_W, totalH = GRID_SIZE * TILE_H;
+  const cx = totalW / 2 - view.x / s, cy = totalH / 2 - view.y / s;
+  const halfW = vp.clientWidth / 2 / s, halfH = vp.clientHeight / 2 / s;
+  const x0 = cx - halfW - TILE_W * 4, x1 = cx + halfW + TILE_W * 4;
+  const y0 = cy - halfH - TILE_H * 4, y1 = cy + halfH + TILE_H * 7;
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const c = cellElCache[y][x];
+      const left = totalW / 2 + (x - y) * TILE_W / 2, top = (x + y) * TILE_H / 2;
+      const off = left < x0 || left > x1 || top < y0 || top > y1;
+      if (off === !!c.off) continue;
+      c.off = off;
+      c.cellEl.style.display = off ? "none" : "";
+      if (!off) renderCell(x, y, now);
+    }
+  }
+}
+
 function updateTransform() {
+  cullDirty = true;
   const wrap = document.getElementById("gridwrap");
   const appEl = document.getElementById("app");
   appEl.classList.add("cam-moving");
@@ -386,7 +411,7 @@ function renderAllCells(now) {
   if (now - lastSlowRenderAt >= SLOW_RENDER_INTERVAL_MS) {
     lastSlowRenderAt = now;
     for (let y = 0; y < GRID_SIZE; y++) {
-      for (let x = 0; x < GRID_SIZE; x++) renderCell(x, y, now);
+      for (let x = 0; x < GRID_SIZE; x++) if (!(cellElCache[y] && cellElCache[y][x] && cellElCache[y][x].off)) renderCell(x, y, now);
     }
     rebuildAnimalCellsCache();
   }
@@ -610,6 +635,10 @@ function renderWalkingChicken(layer, key, originX, originY, size, animalSlot, sl
     layer.appendChild(el);
     chickenElCache[key] = el;
   }
+
+  const home = cellElCache[originY] && cellElCache[originY][originX];
+  el.style.display = home && home.off ? "none" : "";
+  if (home && home.off) return;
 
   const size_px = TILE_W * 0.28 * stage.sizeFactor;
   // невеликий зсув центру для кожного слота, щоб тварини стартово не стояли точно одна на одній

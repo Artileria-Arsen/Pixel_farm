@@ -237,6 +237,8 @@ function tick(ts = 0) {
   nextFrameAt = Math.max(nextFrameAt + 1000 / targetFps, ts);
   try {
     const now = Date.now();
+    window.gameFrames = (window.gameFrames || 0) + 1;
+    if (cullDirty) cullCells(now);
     renderAllCells(now);
     updateDayNight(now);
     if (now - _lastAchCheck > 2000) { _lastAchCheck = now; checkNewAchievements(); }
@@ -326,18 +328,15 @@ document.getElementById("start-btn").addEventListener("click", startGame);
   if (!app) return;
   const box = document.createElement("div");
   box.id = "fps-box";
-  let frames = 0, since = performance.now();
-  function count(t) {
-    frames++;
+  let last = 0, since = performance.now();
+  // рахуємо кадри самої гри, а не частоту екрана
+  setInterval(() => {
+    const t = performance.now(), n = window.gameFrames || 0;
     const tag = document.getElementById("shop-version-tag");
-    if (tag && box.parentNode !== tag) tag.appendChild(box); // панель могла перемалюватись
-    if (t - since >= 1000) {
-      box.textContent = "FPS " + Math.round(frames * 1000 / (t - since));
-      frames = 0; since = t;
-    }
-    requestAnimationFrame(count);
-  }
-  requestAnimationFrame(count);
+    if (tag && box.parentNode !== tag) tag.appendChild(box);
+    box.textContent = "FPS " + Math.round((n - last) * 1000 / (t - since));
+    last = n; since = t;
+  }, 1000);
 })();
 
 /* ===== Гучність музики головного меню слухається повзунка "Музика" ===== */
